@@ -28,7 +28,7 @@ const MovieRail = ({ eyebrow, title, to, movies = [], loading = false, renderIte
 
   if (!loading && !movies.length) return null;
 
-  const arrow = 'flex h-9 w-9 items-center justify-center rounded-full bg-ink-3 ring-1 ring-line transition hover:bg-white/15 disabled:cursor-default disabled:opacity-30';
+  const arrow = 'flex h-10 w-10 items-center justify-center rounded-lg border-2 border-cream/25 transition hover:border-ink hover:bg-marquee hover:text-ink disabled:cursor-default disabled:opacity-25 disabled:hover:bg-transparent disabled:hover:text-current disabled:hover:border-cream/25';
 
   return (
     <section className="relative py-10">

@@ -31,7 +31,7 @@ const MovieTrailer = () => {
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div>
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-2xl shadow-black/40 ring-1 ring-line">
+          <div className="relative aspect-video w-full overflow-hidden rounded-2xl border-2 border-cream/15 bg-black shadow-[8px_8px_0_0_#ffd60a]">
             {playing ? (
               <iframe
                 key={current.movie._id}
@@ -59,10 +59,10 @@ const MovieTrailer = () => {
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                <span className="bg-brand absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full shadow-2xl shadow-primary/40 ring-8 ring-white/10 transition group-hover:scale-110 md:h-20 md:w-20">
-                  <PlayIcon className="ml-1 h-7 w-7 fill-white md:h-9 md:w-9" />
+                <span className="bg-brand absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink shadow-[5px_5px_0_0_#ff4f9a] transition group-hover:scale-110 md:h-20 md:w-20">
+                  <PlayIcon className="ml-1 h-7 w-7 fill-ink text-ink md:h-9 md:w-9" />
                 </span>
-                <span className="absolute bottom-4 left-5 right-5 text-left text-lg font-bold md:bottom-6 md:left-7 md:text-3xl">
+                <span className="absolute bottom-4 left-5 right-5 text-left font-display text-xl font-extrabold tracking-tight md:bottom-6 md:left-7 md:text-4xl">
                   {current.movie.originalTitle}
                 </span>
               </button>
@@ -92,7 +92,7 @@ const MovieTrailer = () => {
                 }}
                 aria-label={`Play trailer: ${t.movie.originalTitle}`}
                 className={`group flex w-44 shrink-0 flex-col gap-2 rounded-xl p-2 text-left transition lg:w-full lg:flex-row lg:items-center lg:gap-3 ${
-                  isCurrent ? 'bg-primary/12 ring-1 ring-primary/40' : 'hover:bg-white/5'
+                  isCurrent ? 'bg-marquee/10 ring-2 ring-marquee' : 'hover:bg-white/5'
                 }`}
               >
                 <span className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg lg:w-32">

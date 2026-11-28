@@ -99,7 +99,7 @@ const Moviedetails = () => {
           <img
             src={tmdbImage(movie.primaryImage, 'w500')}
             alt={`${movie.originalTitle} poster`}
-            className="aspect-[2/3] w-56 shrink-0 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-white/15 md:w-72 lg:w-80"
+            className="aspect-[2/3] w-56 shrink-0 -rotate-2 rounded-2xl border-2 border-ink object-cover shadow-[8px_8px_0_0_#ffd60a] md:w-72 lg:w-80"
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = '/fallback-image.svg';
@@ -107,17 +107,19 @@ const Moviedetails = () => {
           />
 
           <div className="relative flex max-w-2xl flex-col gap-4">
-            {language && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-dull">{language}</p>}
-            <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)] md:text-6xl">
+            {language && <p className="font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-pop">✦ {language}</p>}
+            <h1 className="font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] drop-shadow-[0_3px_0_rgba(0,0,0,0.35)] md:text-7xl">
               {movie.originalTitle}
             </h1>
-            {movie.tagline && <p className="text-lg text-gray-200">{movie.tagline}</p>}
+            {movie.tagline && (
+              <p className="w-fit -rotate-1 rounded-md bg-pop px-3 py-1 font-bold text-ink shadow-[3px_3px_0_0_#0f0f12]">{movie.tagline}</p>
+            )}
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-300">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[13px] uppercase tracking-wide text-cream/80">
               {movie.averageRating > 0 && (
                 <span className="flex items-center gap-1.5">
                   <Star className="h-4 w-4 fill-gold text-gold" />
-                  <b className="text-white">{Number(movie.averageRating).toFixed(1)}</b>
+                  <b className="text-marquee">{Number(movie.averageRating).toFixed(1)}</b>
                   {movie.numVotes ? <span className="text-gray-400">({compactNumber(movie.numVotes)} votes)</span> : null}
                 </span>
               )}
@@ -139,7 +141,7 @@ const Moviedetails = () => {
                   <Link
                     key={g}
                     to={`/movies?genre=${encodeURIComponent(g)}`}
-                    className="rounded-full bg-black/30 px-3 py-1 text-xs text-gray-100 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-primary/25 hover:ring-primary/50"
+                    className="rounded-full border border-cream/30 bg-ink/40 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-cream/90 backdrop-blur-md transition hover:border-ink hover:bg-marquee hover:text-ink"
                   >
                     {g}
                   </Link>
@@ -147,31 +149,31 @@ const Moviedetails = () => {
               </div>
             )}
 
-            <p className="max-w-xl leading-relaxed text-gray-200">{movie.description}</p>
+            <p className="max-w-xl leading-relaxed text-cream/85">{movie.description}</p>
 
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <a
                 href="#dates"
-                className="flex items-center gap-2 rounded-full btn-primary px-6 py-3 font-medium transition "
+                className="btn-primary flex items-center gap-2 rounded-xl px-7 py-3.5"
               >
                 <TicketIcon className="h-5 w-5" /> Buy tickets
               </a>
               {movie.trailer && (
                 <button
                   onClick={() => setShowTrailer(true)}
-                  className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-6 py-3 font-medium transition hover:bg-white/20"
+                  className="btn-ghost flex items-center gap-2 rounded-xl px-6 py-3"
                 >
                   <PlayCircleIcon className="h-5 w-5" /> Watch trailer
                 </button>
               )}
               <button
-                className={`rounded-full p-3 transition ${isFaved ? 'bg-primary/20' : 'bg-white/10 hover:bg-white/20'}`}
+                className={`rounded-xl border-2 p-3 transition ${isFaved ? 'border-ink bg-pop text-ink shadow-[3px_3px_0_0_#ffd60a]' : 'border-cream/40 hover:border-pop hover:text-pop'}`}
                 onClick={() => toggleFavorite(movie)}
                 aria-label={isFaved ? 'Remove from favourites' : 'Add to favourites'}
                 aria-pressed={isFaved}
                 title={isFaved ? 'Remove from favourites' : 'Add to favourites'}
               >
-                <Heart className={`h-5 w-5 ${isFaved ? 'fill-primary text-primary' : ''}`} />
+                <Heart className={`h-5 w-5 ${isFaved ? 'fill-ink' : ''}`} />
               </button>
             </div>
           </div>
@@ -181,7 +183,7 @@ const Moviedetails = () => {
 
         {(casts.length > 0 || !loaded) && (
           <section className="pt-16">
-            <h2 className="text-lg font-semibold">Cast</h2>
+            <h2 className="font-display text-2xl font-extrabold tracking-tight">Cast</h2>
             <div className="no-scrollbar mt-5 flex gap-5 overflow-x-auto pb-2">
               {!loaded
                 ? Array.from({ length: 8 }, (_, i) => (
@@ -218,7 +220,7 @@ const Moviedetails = () => {
         {similar.length > 0 && (
           <section className="pt-20">
             <div className="flex items-end justify-between">
-              <h2 className="text-lg font-semibold">You may also like</h2>
+              <h2 className="font-display text-2xl font-extrabold tracking-tight">You may also like</h2>
               <Link to="/movies" className="group flex items-center gap-2 text-sm text-gray-300 hover:text-white">
                 View all <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </Link>

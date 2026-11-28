@@ -1,26 +1,29 @@
-import { ArmchairIcon, MailCheckIcon, ShieldCheckIcon, ZapIcon } from 'lucide-react';
+import { ArmchairIcon, BadgeIndianRupeeIcon, MailCheckIcon, ReceiptTextIcon } from 'lucide-react';
+import SectionHeader from './SectionHeader';
 
-const PERKS = [
-  { icon: ZapIcon, title: 'Book in seconds', text: 'Pick a show and check out in a few taps.' },
-  { icon: ArmchairIcon, title: 'Choose your seats', text: 'Live seat map, held for you while you pay.' },
-  { icon: ShieldCheckIcon, title: 'Secure payments', text: 'Card payments handled by Stripe.' },
-  { icon: MailCheckIcon, title: 'Instant e-tickets', text: 'Confirmation in your inbox right away.' },
+// The CineGo promise — what makes booking here different (no fee games).
+const PROMISES = [
+  { icon: BadgeIndianRupeeIcon, title: '₹0 booking fee', text: 'No "convenience" or "internet handling" charges. Ever.', bg: 'bg-mint', r: '-2deg' },
+  { icon: ReceiptTextIcon, title: 'Price you see = price you pay', text: 'The seat price is the total. No surprises at checkout.', bg: 'bg-marquee', r: '1.5deg' },
+  { icon: ArmchairIcon, title: 'Your seats, locked', text: 'Seats are held just for you while you pay.', bg: 'bg-pop', r: '-1deg' },
+  { icon: MailCheckIcon, title: 'Instant e-tickets', text: 'Confirmation lands in your inbox right away.', bg: 'bg-sky', r: '2deg' },
 ];
 
 const Perks = () => (
-  <section className="px-6 py-12 md:px-14 lg:px-24">
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {PERKS.map((perk) => {
-        const Icon = perk.icon;
+  <section className="px-6 py-14 md:px-14 lg:px-24">
+    <SectionHeader eyebrow="No fine print" title="The CineGo promise" />
+    <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {PROMISES.map((p) => {
+        const Icon = p.icon;
         return (
-          <div key={perk.title} className="flex items-start gap-4 rounded-2xl bg-ink-2 p-5 ring-1 ring-line">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary-dull ring-1 ring-primary/25">
-              <Icon className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="font-semibold">{perk.title}</p>
-              <p className="mt-1 text-sm text-gray-400">{perk.text}</p>
-            </div>
+          <div
+            key={p.title}
+            style={{ '--r': p.r, transform: `rotate(${p.r})` }}
+            className={`hover-wobble rounded-2xl border-2 border-ink p-5 text-ink shadow-[5px_5px_0_0_#fff4de] ${p.bg}`}
+          >
+            <Icon className="h-7 w-7" />
+            <p className="mt-3 font-display text-xl font-extrabold leading-tight tracking-tight">{p.title}</p>
+            <p className="mt-1.5 text-sm font-medium text-ink/75">{p.text}</p>
           </div>
         );
       })}

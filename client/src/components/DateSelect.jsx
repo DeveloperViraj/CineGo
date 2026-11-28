@@ -16,9 +16,9 @@ const DateSelect = ({ datetime = {}, id, loading = false }) => {
 
   return (
     <section id="dates" className="scroll-mt-28 pt-16">
-      <div className="relative overflow-hidden rounded-2xl bg-ink-2 p-6 ring-1 ring-line sm:p-8">
+      <div className="relative overflow-hidden rounded-2xl border-2 border-cream/10 bg-ink-2 p-6 sm:p-8">
         <BlurCircle top="-80px" left="60px" />
-        <h2 className="text-lg font-semibold">Choose date &amp; time</h2>
+        <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">Pick your show</h2>
 
         {loading ? (
           <div className="mt-6 flex gap-3">
@@ -40,17 +40,17 @@ const DateSelect = ({ datetime = {}, id, loading = false }) => {
                   <button
                     key={date}
                     onClick={() => setPicked(date)}
-                    className={`flex h-20 w-16 shrink-0 flex-col items-center justify-center rounded-xl border text-center transition ${
+                    className={`flex h-20 w-16 shrink-0 flex-col items-center justify-center rounded-xl border-2 text-center transition ${
                       active
-                        ? 'border-transparent btn-primary shadow-lg shadow-white/10'
-                        : 'border-primary/40 text-gray-200 hover:bg-primary/20'
+                        ? 'btn-primary'
+                        : 'border-cream/15 text-cream hover:border-marquee'
                     }`}
                   >
-                    <span className="text-[11px] uppercase tracking-wide opacity-80">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wide opacity-80">
                       {dayLabel(d) === 'Tomorrow' ? 'Tmrw' : dayLabel(d)}
                     </span>
-                    <span className="text-xl font-semibold leading-tight">{d.getDate()}</span>
-                    <span className="text-xs opacity-80">{d.toLocaleDateString('en-IN', { month: 'short' })}</span>
+                    <span className="font-display text-2xl font-extrabold leading-tight">{d.getDate()}</span>
+                    <span className="font-mono text-[10px] uppercase opacity-80">{d.toLocaleDateString('en-IN', { month: 'short' })}</span>
                   </button>
                 );
               })}
@@ -61,12 +61,12 @@ const DateSelect = ({ datetime = {}, id, loading = false }) => {
                 <button
                   key={slot.showId}
                   onClick={() => goToSeats(selected, slot.showId)}
-                  className="group flex items-center gap-2 rounded-lg border border-white/15 bg-black/30 px-4 py-2.5 text-sm transition hover:border-primary hover:bg-primary/20"
+                  className="group flex items-center gap-2 rounded-lg border-2 border-cream/15 bg-ink px-4 py-2.5 font-mono text-sm font-bold transition hover:-translate-y-0.5 hover:border-ink hover:bg-marquee hover:text-ink hover:shadow-[3px_3px_0_0_#ff4f9a]"
                 >
-                  <ClockIcon className="h-4 w-4 text-primary-dull" />
+                  <ClockIcon className="h-4 w-4" />
                   <span className="font-medium">{formatTime(slot.time)}</span>
                   {slot.price ? (
-                    <span className="text-xs text-gray-400 group-hover:text-gray-200">
+                    <span className="text-xs opacity-70">
                       {CURRENCY}
                       {slot.price}
                     </span>

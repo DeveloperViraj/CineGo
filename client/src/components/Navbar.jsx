@@ -54,9 +54,10 @@ const Navbar = () => {
   };
 
   // Active link gets a soft pill on desktop and the accent colour on mobile
+  // Active page: marquee-yellow pill; typewriter labels
   const linkClass = ({ isActive }) =>
-    `rounded-full px-4 py-1.5 transition ${
-      isActive ? 'text-white md:bg-white/12 max-md:text-primary-dull' : 'text-gray-300 hover:text-white'
+    `rounded-lg px-4 py-1.5 font-mono text-[13px] font-bold uppercase tracking-wider transition max-md:text-base ${
+      isActive ? 'bg-marquee text-ink' : 'text-cream/80 hover:text-marquee'
     }`;
 
   const links = [
@@ -78,7 +79,7 @@ const Navbar = () => {
 
       {/* center nav links */}
       <nav
-        className={`z-50 flex flex-col items-center gap-6 overflow-hidden transition-[width] duration-300 max-md:absolute max-md:left-0 max-md:top-0 max-md:h-screen max-md:justify-center max-md:bg-ink/95 max-md:text-lg max-md:font-medium max-md:backdrop-blur md:flex-row md:gap-1 md:rounded-full md:bg-white/8 md:p-1.5 md:text-[15px] md:font-medium md:ring-1 md:ring-white/12 md:backdrop-blur-xl ${
+        className={`z-50 flex flex-col items-center gap-6 overflow-hidden transition-[width] duration-300 max-md:absolute max-md:left-0 max-md:top-0 max-md:h-screen max-md:justify-center max-md:bg-ink/95 max-md:text-lg max-md:font-medium max-md:backdrop-blur md:flex-row md:gap-1 md:rounded-xl md:border-2 md:border-cream/15 md:bg-ink/60 md:p-1 md:backdrop-blur-xl ${
           isOpen ? 'max-md:w-full' : 'max-md:w-0'
         }`}
       >
@@ -118,7 +119,7 @@ const Navbar = () => {
         {!user ? (
           <button
             onClick={() => openSignIn()}
-            className="btn-primary cursor-pointer rounded-full px-4 py-1.5 font-semibold shadow-lg shadow-white/10 transition max-md:text-sm sm:px-7 sm:py-2"
+            className="btn-primary cursor-pointer rounded-lg px-4 py-1.5 font-mono text-[13px] uppercase tracking-wider sm:px-6 sm:py-2"
           >
             Login
           </button>
@@ -154,16 +155,16 @@ const Navbar = () => {
                 e.preventDefault();
                 runSearch(q);
               }}
-              className="flex items-center gap-3 rounded-2xl bg-ink-2/95 px-4 shadow-2xl shadow-black/50 ring-1 ring-white/15"
+              className="flex items-center gap-3 rounded-xl border-2 border-ink bg-cream px-4 text-ink shadow-[6px_6px_0_0_#ffd60a]"
             >
-              <SearchIcon className="h-5 w-5 text-gray-400" />
+              <SearchIcon className="h-5 w-5 text-ink/60" />
               <input
                 ref={inputRef}
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Try 'horror this friday', 'action after 6pm', 'under 300'"
-                className="w-full bg-transparent py-3.5 text-white outline-none placeholder:text-white/40"
+                className="w-full bg-transparent py-3.5 font-medium text-ink outline-none placeholder:text-ink/45"
                 aria-label="Search movies and shows"
               />
             </form>
@@ -172,7 +173,7 @@ const Navbar = () => {
                 <button
                   key={s}
                   onClick={() => runSearch(s)}
-                  className="rounded-full bg-white/8 px-3.5 py-1.5 text-sm text-gray-200 ring-1 ring-white/12 transition hover:bg-primary/20 hover:text-white hover:ring-primary/50"
+                  className="rounded-lg border-2 border-cream/25 bg-ink/60 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wide text-cream transition hover:border-ink hover:bg-marquee hover:text-ink"
                 >
                   {s}
                 </button>

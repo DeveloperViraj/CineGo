@@ -175,7 +175,7 @@ const Addshow = () => {
             />
           </div>
         </div>
-        <button type="button" onClick={quickSchedule} className="h-10 rounded-lg bg-primary/80 px-4 text-white hover:bg-primary">
+        <button type="button" onClick={quickSchedule} className="btn-primary h-10 rounded-lg px-4">
           Quick schedule (14 days × 2)
         </button>
       </div>
@@ -190,7 +190,7 @@ const Addshow = () => {
             value={dateTimeInput}
             onChange={(e) => setDateTimeInput(e.target.value)}
           />
-          <button onClick={handledatetime} className="rounded-lg bg-primary/80 px-4 text-white hover:bg-primary">
+          <button onClick={handledatetime} className="btn-primary rounded-lg px-4">
             Add
           </button>
         </div>
@@ -228,7 +228,7 @@ const Addshow = () => {
       <button
         onClick={handleadd}
         disabled={saving}
-        className="mb-10 mt-6 flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-medium hover:bg-primary-dull disabled:opacity-50"
+        className="btn-primary mb-10 mt-6 flex items-center gap-2 rounded-lg px-5 py-2 disabled:opacity-50"
       >
         {saving && <Loader2Icon className="h-4 w-4 animate-spin" />}
         Add shows

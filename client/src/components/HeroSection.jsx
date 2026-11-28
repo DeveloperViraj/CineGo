@@ -1,15 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ClockIcon,
-  PauseIcon,
-  PlayIcon,
-  StarIcon,
-  TicketIcon,
-} from 'lucide-react';
+import { ArrowRight, ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon, StarIcon, TicketIcon } from 'lucide-react';
 import { useAppContext } from '../context/Appcontext';
 import { tmdbImage } from '../lib/api';
 import { CURRENCY, formatNextShow, formatRuntime, languageLabel, releaseYear } from '../lib/format';
@@ -21,12 +12,24 @@ const MAX_SLIDES = 6;
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+// "₹0 fees" stamp that spins slowly — CineGo never adds a booking fee.
+const FeeStamp = ({ className = '' }) => (
+  <div className={`pointer-events-none select-none ${className}`} aria-hidden="true">
+    <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-mint text-ink shadow-[4px_4px_0_0_#0f0f12] ring-2 ring-ink md:h-32 md:w-32">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full animate-[spin_18s_linear_infinite]">
+        <defs>
+          <path id="stampCircle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+        </defs>
+        <text className="fill-ink font-mono text-[9.5px] font-bold uppercase tracking-[0.18em]">
+          <textPath href="#stampCircle">No booking fee • No booking fee •</textPath>
+        </text>
+      </svg>
+      <span className="font-display text-3xl font-extrabold leading-none md:text-4xl">₹0</span>
+    </div>
+  </div>
+);
+
 // Home hero: an auto-advancing, swipeable carousel of what's on sale right now.
-// - Slides move sideways and loop seamlessly in both directions.
-// - A story-style progress bar shows when the next slide comes; a pause button
-//   stops it (WCAG 2.2.2). It also pauses while the text/buttons are hovered or
-//   focused, when the tab is hidden, and while a trailer plays.
-// - Only the current and next backdrops are downloaded up front.
 const HeroSection = () => {
   const { shows } = useAppContext();
   const slides = useMemo(() => shows.filter((m) => m.backdrop).slice(0, MAX_SLIDES), [shows]);
@@ -67,7 +70,6 @@ const HeroSection = () => {
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  // Swipe / drag
   const pointer = useRef(null);
   const onPointerDown = (e) => {
     pointer.current = { x: e.clientX, y: e.clientY };
@@ -80,13 +82,11 @@ const HeroSection = () => {
     const dy = e.clientY - p.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next : prev)();
   };
-
   const onKeyDown = (e) => {
     if (e.key === 'ArrowRight') next();
     if (e.key === 'ArrowLeft') prev();
   };
 
-  // Static fallback while the catalog loads (or if nothing has a backdrop)
   if (!count) {
     return (
       <section className="relative flex h-[88vh] min-h-[560px] w-full items-end overflow-hidden md:items-center">
@@ -96,17 +96,12 @@ const HeroSection = () => {
         </picture>
         <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink to-transparent" />
-        <div className="relative z-10 w-full max-w-2xl animate-fade-in px-6 pb-24 md:px-14 md:pb-0 lg:px-24">
-          <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
-            From screen to seat <span className="text-brand">in seconds</span>
+        <div className="relative z-10 w-full max-w-3xl animate-fade-in px-6 pb-24 md:px-14 md:pb-0 lg:px-24">
+          <h1 className="font-display text-5xl font-extrabold leading-[0.95] tracking-tight md:text-7xl">
+            From screen to seat <span className="text-marquee">in seconds.</span>
           </h1>
-          <p className="mt-4 max-w-md text-lg text-gray-200">
-            The latest movies in cinemas. Pick a show, choose your seats and pay securely.
-          </p>
-          <Link
-            to="/movies"
-            className="btn-primary mt-8 inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-semibold shadow-lg shadow-white/10 transition "
-          >
+          <p className="mt-5 max-w-md text-lg text-cream/80">Movies in cinemas now. Zero booking fees, always.</p>
+          <Link to="/movies" className="btn-primary mt-8 inline-flex items-center gap-2 rounded-xl px-7 py-3.5">
             Explore movies <ArrowRight className="h-5 w-5" />
           </Link>
         </div>
@@ -116,7 +111,7 @@ const HeroSection = () => {
 
   const position = (i) => {
     if (i === active) return 0;
-    if (count < 3) return null; // two slides: crossfade instead of sliding
+    if (count < 3) return null;
     if (i === state.prev) return state.dir > 0 ? -100 : 100;
     const rel = (i - active + count) % count;
     if (rel === 1) return 100;
@@ -124,11 +119,13 @@ const HeroSection = () => {
     return state.dir > 0 ? 100 : -100;
   };
 
-  const upNext = [1, 2, 3].map((k) => slides[(active + k) % count]).filter((m, k, arr) => count > k + 1 && arr.indexOf(m) === k);
+  const upNext = [1, 2, 3]
+    .map((k) => slides[(active + k) % count])
+    .filter((m, k, arr) => count > k + 1 && arr.indexOf(m) === k);
 
   return (
     <section
-      className="group/hero relative h-[88vh] min-h-[600px] w-full overflow-hidden bg-ink-2 select-none"
+      className="group/hero relative h-[90vh] min-h-[620px] w-full select-none overflow-hidden bg-ink-2"
       style={{ touchAction: 'pan-y' }}
       aria-roledescription="carousel"
       aria-label="Featured movies"
@@ -139,13 +136,17 @@ const HeroSection = () => {
       onFocus={(e) => e.target.matches(':focus-visible') && setFocusPaused(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocusPaused(false)}
     >
-      <h1 className="sr-only">CineGo — book tickets for movies in cinemas now</h1>
+      <h1 className="sr-only">CineGo — book movie tickets with zero booking fees</h1>
+
       {slides.map((m, i) => {
         const x = position(i);
         const isActive = i === active;
         const moving = isActive || i === state.prev;
         const rel = (i - active + count) % count;
         const showImage = isActive || i <= reach || rel === 1;
+        // Staggered entrance for the active slide's content (delay via inline style)
+        const anim = isActive ? 'animate-fade-in' : '';
+        const delay = (ms) => (isActive ? { animationDelay: `${ms}ms` } : undefined);
         return (
           <div
             key={m._id}
@@ -160,7 +161,7 @@ const HeroSection = () => {
             style={
               x === null
                 ? { opacity: isActive ? 1 : 0 }
-                : { transform: `translate3d(${x}%,0,0)`, visibility: moving || Math.abs(x) === 0 ? 'visible' : 'hidden' }
+                : { transform: `translate3d(${x}%,0,0)`, visibility: moving ? 'visible' : 'hidden' }
             }
           >
             <div className="absolute inset-0 overflow-hidden">
@@ -178,89 +179,63 @@ const HeroSection = () => {
                 />
               )}
             </div>
-
-            {/* Light-touch scrims: just enough for legible text, the artwork stays bright */}
-            <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/35 to-transparent max-md:from-ink/60 max-md:via-ink/20" />
+            <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/40 to-transparent max-md:from-ink/70 max-md:via-ink/25" />
             <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
             <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-ink/70 to-transparent" />
 
-            <div className="relative z-10 flex h-full items-end px-6 pb-32 md:items-center md:px-14 md:pb-10 lg:px-24">
-              <div
-                className="max-w-2xl"
-                onMouseEnter={() => setHoverPaused(true)}
-                onMouseLeave={() => setHoverPaused(false)}
-              >
-                <div className={`flex flex-wrap items-center gap-2 ${isActive ? 'animate-fade-in' : ''}`}>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md ring-1 ring-white/15">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" /> Now showing
+            <div className="relative z-10 flex h-full items-end px-6 pb-36 md:items-center md:px-14 md:pb-12 lg:px-24">
+              <div className="max-w-3xl" onMouseEnter={() => setHoverPaused(true)} onMouseLeave={() => setHoverPaused(false)}>
+                <div className={`flex flex-wrap items-center gap-2.5 ${anim}`} style={delay(0)}>
+                  <span className="bulbs rounded-lg bg-ink/70 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-marquee">
+                    ★ Now showing ★
                   </span>
                   {(m.genres || []).slice(0, 3).map((g) => (
-                    <span key={g} className="rounded-full bg-black/25 px-3 py-1 text-xs text-gray-100 backdrop-blur-md ring-1 ring-white/10">
+                    <span key={g} className="rounded-full border border-cream/30 bg-ink/40 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-cream/90 backdrop-blur-md">
                       {g}
                     </span>
                   ))}
                 </div>
 
                 <h2
-                  className={`mt-4 text-4xl font-extrabold leading-[1.02] tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-5xl lg:text-7xl ${
-                    isActive ? 'animate-fade-in [animation-delay:80ms]' : ''
-                  }`}
+                  className={`mt-5 font-display text-5xl font-extrabold leading-[0.92] tracking-[-0.03em] drop-shadow-[0_3px_0_rgba(0,0,0,0.35)] sm:text-6xl lg:text-8xl ${anim}`} style={delay(80)}
                 >
                   {m.originalTitle}
                 </h2>
                 {m.tagline && (
-                  <p className={`mt-3 text-lg text-gray-100/90 md:text-xl ${isActive ? 'animate-fade-in [animation-delay:140ms]' : ''}`}>
+                  <p className={`mt-4 inline-block -rotate-1 rounded-md bg-pop px-3 py-1 text-base font-bold text-ink shadow-[3px_3px_0_0_#0f0f12] md:text-lg ${anim}`} style={delay(140)}>
                     {m.tagline}
                   </p>
                 )}
 
-                <div
-                  className={`mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-100 ${
-                    isActive ? 'animate-fade-in [animation-delay:180ms]' : ''
-                  }`}
-                >
+                <div className={`mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[13px] uppercase tracking-wide text-cream/90 ${anim}`} style={delay(180)}>
                   {m.averageRating > 0 && (
-                    <span className="flex items-center gap-1 font-semibold text-gold">
-                      <StarIcon className="h-4 w-4 fill-gold" /> {Number(m.averageRating).toFixed(1)}
+                    <span className="flex items-center gap-1 font-bold text-marquee">
+                      <StarIcon className="h-4 w-4 fill-marquee" /> {Number(m.averageRating).toFixed(1)}
                     </span>
                   )}
-                  {m.runtime > 0 && (
-                    <span className="flex items-center gap-1">
-                      <ClockIcon className="h-4 w-4" /> {formatRuntime(m.runtime)}
-                    </span>
-                  )}
+                  {m.runtime > 0 && <span>{formatRuntime(m.runtime)}</span>}
                   {releaseYear(m.releaseDate) && <span>{releaseYear(m.releaseDate)}</span>}
                   {languageLabel(m.original_language) && <span>{languageLabel(m.original_language)}</span>}
                 </div>
 
-                <p
-                  className={`mt-4 line-clamp-2 max-w-xl text-[15px] leading-relaxed text-gray-200 md:line-clamp-3 md:text-base ${
-                    isActive ? 'animate-fade-in [animation-delay:220ms]' : ''
-                  }`}
-                >
+                <p className={`mt-4 line-clamp-2 max-w-xl text-[15px] leading-relaxed text-cream/85 md:line-clamp-3 md:text-base ${anim}`} style={delay(220)}>
                   {m.description}
                 </p>
 
-                <div className={`mt-7 flex flex-wrap items-center gap-3 ${isActive ? 'animate-fade-in [animation-delay:260ms]' : ''}`}>
-                  <Link
-                    to={`/movies/${m._id}`}
-                    className="btn-primary flex items-center gap-2 rounded-full px-7 py-3.5 font-semibold shadow-lg shadow-white/10 transition active:scale-[0.98]"
-                  >
+                <div className={`mt-7 flex flex-wrap items-center gap-4 ${anim}`} style={delay(260)}>
+                  <Link to={`/movies/${m._id}`} className="btn-primary flex items-center gap-2 rounded-xl px-7 py-3.5 text-base">
                     <TicketIcon className="h-5 w-5" /> Book tickets
                   </Link>
                   {m.trailer && (
-                    <button
-                      onClick={() => setTrailer(m)}
-                      className="flex items-center gap-2 rounded-full bg-white/12 px-6 py-3.5 font-semibold ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20"
-                    >
-                      <PlayIcon className="h-5 w-5 fill-white" /> Trailer
+                    <button onClick={() => setTrailer(m)} className="btn-ghost flex items-center gap-2 rounded-xl px-6 py-3">
+                      <PlayIcon className="h-5 w-5 fill-cream" /> Trailer
                     </button>
                   )}
                   {(m.minPrice || m.nextShow) && (
-                    <span className="text-sm text-gray-200 max-sm:w-full">
+                    <span className="font-mono text-xs uppercase tracking-wide text-cream/80 max-sm:w-full">
                       {m.minPrice ? (
                         <>
-                          from <b className="text-white">{CURRENCY}{m.minPrice}</b>
+                          from <b className="text-marquee">{CURRENCY}{m.minPrice}</b> all-in
                         </>
                       ) : null}
                       {m.minPrice && m.nextShow ? ' · ' : ''}
@@ -274,88 +249,81 @@ const HeroSection = () => {
         );
       })}
 
-      {/* Arrows */}
+      <FeeStamp className="absolute right-6 top-24 z-30 hidden md:block lg:right-24 lg:top-28" />
+
       {count > 1 && (
         <>
           <button
             onClick={prev}
             aria-label="Previous movie"
-            className="absolute left-4 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 opacity-0 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-black/50 focus-visible:opacity-100 group-hover/hero:opacity-100 md:flex"
+            className="absolute left-4 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-xl border-2 border-cream/70 bg-ink/50 opacity-0 backdrop-blur-md transition hover:bg-marquee hover:text-ink focus-visible:opacity-100 group-hover/hero:opacity-100 md:flex"
           >
             <ChevronLeftIcon className="h-6 w-6" />
           </button>
           <button
             onClick={next}
             aria-label="Next movie"
-            className="absolute right-4 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 opacity-0 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-black/50 focus-visible:opacity-100 group-hover/hero:opacity-100 md:flex"
+            className="absolute right-4 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-xl border-2 border-cream/70 bg-ink/50 opacity-0 backdrop-blur-md transition hover:bg-marquee hover:text-ink focus-visible:opacity-100 group-hover/hero:opacity-100 md:flex"
           >
             <ChevronRightIcon className="h-6 w-6" />
           </button>
-        </>
-      )}
 
-      {/* Progress + pause, and "up next" thumbnails */}
-      {count > 1 && (
-        <div className="absolute inset-x-0 bottom-20 z-30 flex items-end justify-between gap-6 px-6 md:bottom-24 md:px-14 lg:px-24">
-          <div
-            className="flex items-center gap-3"
-            onMouseEnter={() => setHoverPaused(true)}
-            onMouseLeave={() => setHoverPaused(false)}
-          >
-            <button
-              onClick={() => setUserPaused((p) => !p)}
-              aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/12 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/25"
-            >
-              {userPaused ? <PlayIcon className="h-4 w-4 fill-white" /> : <PauseIcon className="h-4 w-4 fill-white" />}
-            </button>
-            <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose a featured movie">
-              {slides.map((m, i) => (
-                <button
-                  key={m._id}
-                  role="tab"
-                  aria-selected={i === active}
-                  aria-label={`Show ${m.originalTitle}`}
-                  onClick={() => goTo(i)}
-                  className={`relative h-1.5 overflow-hidden rounded-full bg-white/25 transition-all duration-300 hover:bg-white/40 ${
-                    i === active ? 'w-12' : 'w-6'
-                  }`}
-                >
-                  {i === active && (
-                    <span
-                      key={`p-${state.active}`}
-                      className="animate-hero-progress bg-brand absolute inset-0 rounded-full"
-                      style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused ? 'paused' : 'running' }}
-                      onAnimationEnd={next}
-                    />
-                  )}
-                </button>
-              ))}
+          <div className="absolute inset-x-0 bottom-24 z-30 flex items-end justify-between gap-6 px-6 md:bottom-28 md:px-14 lg:px-24">
+            <div className="flex items-center gap-3" onMouseEnter={() => setHoverPaused(true)} onMouseLeave={() => setHoverPaused(false)}>
+              <button
+                onClick={() => setUserPaused((p) => !p)}
+                aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-cream/70 bg-ink/50 backdrop-blur-md transition hover:bg-marquee hover:text-ink"
+              >
+                {userPaused ? <PlayIcon className="h-4 w-4 fill-current" /> : <PauseIcon className="h-4 w-4 fill-current" />}
+              </button>
+              <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose a featured movie">
+                {slides.map((m, i) => (
+                  <button
+                    key={m._id}
+                    role="tab"
+                    aria-selected={i === active}
+                    aria-label={`Show ${m.originalTitle}`}
+                    onClick={() => goTo(i)}
+                    className={`relative h-2 overflow-hidden rounded-full bg-cream/25 transition-all duration-300 hover:bg-cream/40 ${i === active ? 'w-14' : 'w-6'}`}
+                  >
+                    {i === active && (
+                      <span
+                        key={`p-${state.active}`}
+                        className="animate-hero-progress absolute inset-0 rounded-full bg-marquee"
+                        style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused ? 'paused' : 'running' }}
+                        onAnimationEnd={next}
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
+              <span className="ml-1 font-mono text-xs font-bold tabular-nums text-cream/80">
+                {String(active + 1).padStart(2, '0')}/{String(count).padStart(2, '0')}
+              </span>
             </div>
-            <span className="ml-1 text-xs font-medium tabular-nums text-gray-300">
-              {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
-            </span>
+
+            {upNext.length > 0 && (
+              <div className="hidden items-end gap-3 lg:flex" aria-label="Up next">
+                <span className="mb-1 mr-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-marquee">Up next →</span>
+                {upNext.map((m, k) => (
+                  <button
+                    key={m._id}
+                    onClick={() => goTo(slides.indexOf(m), 1)}
+                    style={{ '--r': `${k % 2 ? 2 : -2}deg`, transform: `rotate(${k % 2 ? 2 : -2}deg)` }}
+                    className="group/thumb relative aspect-video w-40 overflow-hidden rounded-lg border-2 border-cream/80 shadow-[4px_4px_0_0_#0f0f12] transition hover:-translate-y-1 hover:border-marquee"
+                    aria-label={`Show ${m.originalTitle}`}
+                  >
+                    <img src={tmdbImage(m.backdrop, 'w300')} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/90 to-transparent px-2 pb-1 pt-5 text-left text-xs font-bold">
+                      {m.originalTitle}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-
-          {upNext.length > 0 && (
-            <div className="hidden items-end gap-3 lg:flex" aria-label="Up next">
-              <span className="mb-1 mr-1 text-xs font-medium uppercase tracking-wider text-gray-300">Up next</span>
-              {upNext.map((m) => (
-                <button
-                  key={m._id}
-                  onClick={() => goTo(slides.indexOf(m), 1)}
-                  className="group/thumb relative aspect-video w-40 overflow-hidden rounded-xl ring-1 ring-white/15 transition hover:-translate-y-1 hover:ring-white/40"
-                  aria-label={`Show ${m.originalTitle}`}
-                >
-                  <img src={tmdbImage(m.backdrop, 'w300')} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover/thumb:scale-105" />
-                  <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/85 to-transparent px-2.5 pb-1.5 pt-5 text-left text-xs font-semibold">
-                    {m.originalTitle}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        </>
       )}
 
       <p className="sr-only" aria-live={paused ? 'polite' : 'off'}>

@@ -71,7 +71,7 @@ export default function AdminAccess() {
                 else toast.error(data.message);
               } catch (e) { toast.error(e?.response?.data?.message || 'Failed'); }
             }}
-            className="px-4 py-2 bg-primary rounded hover:bg-primary/90"
+            className="btn-primary rounded px-4 py-2"
           >
             Make admin
           </button>

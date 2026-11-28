@@ -24,7 +24,7 @@ export default function Demo() {
       <div className="min-h-[60vh] flex items-center justify-center pt-28">
         <button
           onClick={() => openSignIn({ forceRedirectUrl: "/demo" })}
-          className="px-4 py-2 rounded-lg bg-primary/80 hover:bg-primary"
+          className="btn-primary rounded-lg px-4 py-2"
         >
           Continue to sign in
         </button>

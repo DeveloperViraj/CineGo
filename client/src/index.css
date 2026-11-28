@@ -4,66 +4,131 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — change the whole look from here.
- * Vercel / Apple inspired: neutral near-black, white primary buttons, glassy
- * panels, and one soft multi-colour gradient (sky -> indigo -> violet -> pink)
- * reserved for highlights. Indigo is the single accent for selected states.
+ * CineGo design tokens — "Retro marquee pop".
+ * Old-school cinema (marquee lights, ticket stubs, typewritten tickets) with loud,
+ * playful colours: marquee yellow for actions, hot pink / mint / sky for stickers.
  */
 @theme {
-    --color-primary: #7c80ff;        /* indigo accent: selected seats/times, rings */
-    --color-primary-dull: #a9acff;   /* light indigo: accent text, links */
-    --color-gold: #f8c25c;           /* ratings */
+    --color-ink: #0f0f12;            /* page background */
+    --color-ink-2: #18181e;          /* raised surfaces */
+    --color-ink-3: #23232b;          /* inputs, hover surfaces */
+    --color-line: rgb(255 255 255 / 0.1);
+    --color-cream: #fff4de;          /* paper / ticket stock */
 
-    --color-ink: #0b0b0f;            /* page background (neutral, not blue) */
-    --color-ink-2: #141419;          /* raised surfaces: cards, panels */
-    --color-ink-3: #1d1d24;          /* inputs, hover surfaces */
-    --color-line: rgb(255 255 255 / 0.09);
+    --color-marquee: #ffd60a;        /* primary pop: buttons, selected states */
+    --color-pop: #ff4f9a;            /* hot pink stickers & hard shadows */
+    --color-mint: #3cf0c5;           /* "good news" stickers: ₹0 fees, savers */
+    --color-sky: #59a8ff;
 
-    --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* Aliases kept so every existing class follows the new palette */
+    --color-primary: #ffd60a;
+    --color-primary-dull: #ffe36b;
+    --color-gold: #ffd60a;
+
+    --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* The brand gradient: used sparingly for highlights (progress, icons, accent text) */
+/* ---------- signature pieces ---------- */
+
+/* Chunky "pressable" button with a hard offset shadow */
+@utility btn-primary {
+    background-color: var(--color-marquee);
+    color: var(--color-ink);
+    font-weight: 700;
+    border: 2px solid var(--color-ink);
+    box-shadow: 4px 4px 0 0 var(--color-pop);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    &:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0 0 var(--color-pop);
+    }
+    &:active {
+        transform: translate(2px, 2px);
+        box-shadow: 0 0 0 0 var(--color-pop);
+    }
+    &:disabled {
+        transform: none;
+        box-shadow: none;
+    }
+}
+
+/* Outline button in ticket-cream */
+@utility btn-ghost {
+    color: var(--color-cream);
+    font-weight: 700;
+    border: 2px solid rgb(255 244 222 / 0.85);
+    background-color: rgb(15 15 18 / 0.35);
+    backdrop-filter: blur(8px);
+    transition: background-color 0.15s ease, transform 0.12s ease;
+    &:hover {
+        background-color: rgb(255 244 222 / 0.14);
+        transform: translate(-1px, -1px);
+    }
+}
+
+/* Kept for older markup: solid marquee yellow */
 @utility bg-brand {
-    background-image: linear-gradient(100deg, #38bdf8 0%, #818cf8 38%, #c084fc 68%, #f472b6 100%);
+    background-color: var(--color-marquee);
+    color: var(--color-ink);
 }
 @utility text-brand {
-    background-image: linear-gradient(100deg, #7dd3fc, #a5b4fc 40%, #d8b4fe 70%, #f9a8d4);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--color-marquee);
 }
 
-/* Primary call-to-action: solid white pill with dark text (Apple / Vercel style) */
-@utility btn-primary {
-    background-color: #ffffff;
-    color: #0b0b0f;
-    box-shadow: 0 8px 30px rgb(255 255 255 / 0.08);
-    &:hover {
-        background-color: #e9e9ef;
-    }
+/* Ticket stub: semicircle notches cut out of the left and right edges */
+@utility ticket {
+    --notch: 12px;
+    -webkit-mask:
+        radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+    mask:
+        radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
 }
 
-/* Hairline gradient border (use on a relatively positioned, rounded element) */
-@utility ring-brand {
-    position: relative;
-    &::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        padding: 1px;
-        background: linear-gradient(100deg, rgb(56 189 248 / 0.7), rgb(129 140 248 / 0.5), rgb(192 132 252 / 0.5), rgb(244 114 182 / 0.7));
-        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-        -webkit-mask-composite: xor;
-        mask-composite: exclude;
-        pointer-events: none;
-    }
+/* Rotated sticker label */
+@utility sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    box-shadow: 3px 3px 0 0 var(--color-ink);
 }
 
-/* Global base styles */
+/* Marquee sign with blinking bulbs */
+@keyframes bulbs {
+    0%, 100% { border-color: var(--color-marquee); box-shadow: 0 0 14px rgb(255 214 10 / 0.45); }
+    50% { border-color: var(--color-pop); box-shadow: 0 0 14px rgb(255 79 154 / 0.45); }
+}
+@utility bulbs {
+    border: 3px dotted var(--color-marquee);
+    animation: bulbs 1.2s steps(2, jump-none) infinite;
+}
+
+/* Infinite scrolling ticker */
+@keyframes ticker {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+}
+.animate-ticker {
+    animation: ticker 40s linear infinite;
+}
+
+/* ---------- base ---------- */
+
 * {
     scrollbar-width: thin;
-    scrollbar-color: #3a3f4d var(--color-ink);
+    scrollbar-color: #3b3b46 var(--color-ink);
 }
 
 html {
@@ -71,24 +136,36 @@ html {
     background-color: var(--color-ink);
 }
 
-/* Application-wide dark theme */
 body {
-    color: #f4f4f6;
+    color: #f6f2ea;
     background-color: var(--color-ink);
-    /* soft ambient colour at the top so the page never feels flat black */
-    background-image:
-        radial-gradient(900px 480px at 8% -8%, rgb(56 189 248 / 0.07), transparent 60%),
-        radial-gradient(1000px 520px at 92% -10%, rgb(244 114 182 / 0.07), transparent 60%);
-    background-repeat: no-repeat;
     -webkit-font-smoothing: antialiased;
 }
 
+/* Subtle film grain over everything (purely decorative, never blocks clicks) */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+}
+
 ::selection {
-    background: rgb(124 128 255 / 0.4);
+    background: var(--color-marquee);
+    color: var(--color-ink);
 }
 
 :focus-visible {
-    outline: 2px solid var(--color-primary-dull);
+    outline: 2px solid var(--color-marquee);
     outline-offset: 2px;
 }
 
@@ -159,6 +236,16 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     animation-fill-mode: both;
 }
 
+/* Sticker wobble on hover */
+@keyframes wobble {
+    0%, 100% { transform: rotate(var(--r, -6deg)); }
+    50% { transform: rotate(calc(var(--r, -6deg) * -1)); }
+}
+.hover-wobble:hover {
+    animation: wobble 0.5s ease-in-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .skeleton::after, .animate-fade-in, .animate-ken-burns { animation: none; }
+    .skeleton::after, .animate-fade-in, .animate-ken-burns, .animate-ticker, .hover-wobble:hover { animation: none; }
+    .bulbs { animation: none; }
 }
