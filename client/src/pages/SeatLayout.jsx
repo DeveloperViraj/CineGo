@@ -5,7 +5,6 @@ import { useClerk } from '@clerk/clerk-react';
 import toast from 'react-hot-toast';
 import { assets } from '../assets/assets';
 import Loading from '../components/Loading';
-import BlurCircle from '../components/BlurCircle';
 import { useAppContext } from '../context/Appcontext';
 import { CURRENCY, dayLabel, formatTime, parseDay } from '../lib/format';
 
@@ -114,7 +113,7 @@ const SeatLayout = () => {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 pt-24 text-center">
         <p className="text-xl font-semibold">Could not load this show.</p>
-        <Link to={`/movies/${id}`} className="rounded-full btn-primary px-5 py-2 text-sm ">
+        <Link to={`/movies/${id}`} className="btn-primary rounded-md px-5 py-2 text-sm">
           Back to movie
         </Link>
       </div>
@@ -137,12 +136,12 @@ const SeatLayout = () => {
         title={isOccupied ? `${seatId} (booked)` : seatId}
         aria-label={`Seat ${seatId}${isOccupied ? ', booked' : isSelected ? ', selected' : ''}`}
         aria-pressed={isSelected}
-        className={`flex aspect-square w-7 items-center justify-center rounded-t-lg rounded-b font-mono text-[10px] font-bold transition sm:w-8 md:w-9 md:text-xs ${
+        className={`flex aspect-square w-7 items-center justify-center rounded-t-md rounded-b-sm font-mono text-[10px] font-medium transition sm:w-8 md:w-9 md:text-xs ${
           isOccupied
-            ? 'cursor-not-allowed bg-white/10 text-white/20 line-through'
+            ? 'cursor-not-allowed bg-cream/[0.07] text-transparent'
             : isSelected
-              ? 'border-2 border-ink bg-marquee text-ink shadow-[2px_2px_0_0_#ff4f9a]'
-              : 'border border-cream/30 text-cream/70 hover:border-marquee hover:text-marquee'
+              ? 'bg-marquee text-ink'
+              : 'border border-cream/25 text-cream/60 hover:border-cream/70 hover:text-cream'
         }`}
       >
         {n}
@@ -152,20 +151,19 @@ const SeatLayout = () => {
 
   return (
     <div className="relative px-4 pb-36 pt-28 md:px-12 lg:px-20">
-      <BlurCircle top="40px" left="-60px" />
 
       <div className="flex items-start gap-4">
         <button
           onClick={() => navigate(`/movies/${id}`)}
-          className="mt-1 rounded-full p-2 hover:bg-white/10"
+          className="mt-1 rounded-full border border-line p-2 transition hover:border-cream/50"
           aria-label="Back to movie"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-5xl">{show.movie.originalTitle}</h1>
-          <p className="mt-1 font-mono text-xs uppercase tracking-wider text-cream/60">
-            {(show.movie.genres || []).slice(0, 3).join(' • ')}
+          <h1 className="font-display text-5xl md:text-7xl">{show.movie.originalTitle}</h1>
+          <p className="mt-1 text-sm text-cream/55">
+            {(show.movie.genres || []).slice(0, 3).join(' / ')}
           </p>
         </div>
       </div>
@@ -179,12 +177,12 @@ const SeatLayout = () => {
             <button
               key={d}
               onClick={() => navigate(`/movies/${id}/${d}`, { replace: true })}
-              className={`flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-xl border-2 text-center transition ${
-                active ? 'border-ink bg-marquee text-ink shadow-[3px_3px_0_0_#ff4f9a]' : 'border-cream/15 hover:border-marquee'
+              className={`flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-md border text-center transition ${
+                active ? 'border-marquee bg-marquee text-ink' : 'border-line hover:border-cream/50'
               }`}
             >
-              <span className="font-mono text-[10px] font-bold uppercase opacity-80">{dayLabel(day) === 'Tomorrow' ? 'Tmrw' : dayLabel(day)}</span>
-              <span className="font-display text-xl font-extrabold leading-tight">{day.getDate()}</span>
+              <span className="font-mono text-[10px] font-medium uppercase opacity-70">{dayLabel(day) === 'Tomorrow' ? 'Tmrw' : dayLabel(day)}</span>
+              <span className="font-display text-2xl leading-none">{day.getDate()}</span>
             </button>
           );
         })}
@@ -193,10 +191,10 @@ const SeatLayout = () => {
       {/* Showtimes */}
       <div className="mt-5 flex flex-wrap gap-2">
         {slots.length === 0 ? (
-          <p className="text-gray-400">
+          <p className="text-cream/60">
             No shows left on this date.{' '}
             {dates[0] && (
-              <button className="text-primary-dull underline" onClick={() => navigate(`/movies/${id}/${dates[0]}`, { replace: true })}>
+              <button className="text-marquee underline underline-offset-2" onClick={() => navigate(`/movies/${id}/${dates[0]}`, { replace: true })}>
                 See the next available date
               </button>
             )}
@@ -206,13 +204,13 @@ const SeatLayout = () => {
             <button
               key={item.showId}
               onClick={() => setParams({ show: item.showId }, { replace: true })}
-              className={`flex items-center gap-2 rounded-lg border-2 px-4 py-2 font-mono text-sm font-bold transition ${
+              className={`flex items-center gap-2 rounded-md border px-4 py-2 font-mono text-sm transition ${
                 selectedTime?.showId === item.showId
-                  ? 'border-ink bg-marquee text-ink shadow-[3px_3px_0_0_#ff4f9a]'
-                  : 'border-cream/15 hover:border-marquee'
+                  ? 'border-marquee bg-marquee text-ink'
+                  : 'border-line hover:border-cream/50'
               }`}
             >
-              <ClockIcon className="h-4 w-4" />
+              <ClockIcon className="h-4 w-4 opacity-60" />
               {formatTime(item.time)}
               {item.price ? <span className="text-xs opacity-75">{CURRENCY}{item.price}</span> : null}
             </button>
@@ -224,55 +222,55 @@ const SeatLayout = () => {
       {selectedTime && (
         <div className="mt-10 flex flex-col items-center">
           <img src={assets.screenImage} alt="" className="w-full max-w-xl" />
-          <p className="mb-8 font-mono text-xs font-bold tracking-[0.35em] text-marquee">★ SCREEN THIS WAY ★</p>
+          <p className="kicker mb-8">Screen</p>
 
           <div className="no-scrollbar w-full overflow-x-auto">
             <div className="mx-auto flex w-max flex-col gap-2">
               {ROWS.map((row, i) => (
                 <div key={row} className={`flex items-center gap-1.5 sm:gap-2 ${i === 2 || i === 7 ? 'mt-4' : ''}`}>
-                  <span className="w-5 text-center text-xs text-gray-500">{row}</span>
+                  <span className="w-5 text-center font-mono text-xs text-cream/35">{row}</span>
                   {Array.from({ length: 4 }, (_, k) => seat(row, k + 1))}
                   <span className="w-4 sm:w-6" />
                   {Array.from({ length: SEATS_PER_ROW - 4 }, (_, k) => seat(row, k + 5))}
-                  <span className="w-5 text-center text-xs text-gray-500">{row}</span>
+                  <span className="w-5 text-center font-mono text-xs text-cream/35">{row}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-6 font-mono text-xs uppercase text-cream/60">
-            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded border border-cream/30" /> Available</span>
-            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded border-2 border-ink bg-marquee" /> Selected</span>
-            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded bg-white/10" /> Booked</span>
+          <div className="mt-8 flex flex-wrap justify-center gap-6 text-xs text-cream/60">
+            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-sm border border-cream/25" /> Available</span>
+            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-sm bg-marquee" /> Selected</span>
+            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-sm bg-cream/[0.07]" /> Booked</span>
           </div>
         </div>
       )}
 
       {/* Checkout bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-marquee/40 bg-ink/95 px-4 py-4 backdrop-blur md:px-12 lg:px-20">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 px-4 py-4 backdrop-blur md:px-12 lg:px-20">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
           <div className="min-w-0 text-sm">
             {selectedSeats.length ? (
               <>
-                <p className="truncate text-gray-300">
-                  {selectedSeats.length} seat{selectedSeats.length > 1 ? 's' : ''}: <b className="text-white">{selectedSeats.join(', ')}</b>
+                <p className="truncate text-cream/70">
+                  {selectedSeats.length} seat{selectedSeats.length > 1 ? 's' : ''}: <b className="font-mono font-medium text-cream">{selectedSeats.join(', ')}</b>
                 </p>
-                <p className="flex flex-wrap items-center gap-x-2 font-display text-2xl font-extrabold">
+                <p className="flex flex-wrap items-baseline gap-x-2 text-2xl font-semibold tabular-nums">
                   {CURRENCY}{total}
-                  <span className="font-mono text-xs font-normal text-cream/60">({CURRENCY}{price} × {selectedSeats.length} + {CURRENCY}0 fees)</span>
+                  <span className="text-xs font-normal text-cream/55">{CURRENCY}{price} × {selectedSeats.length}, no booking fee</span>
                 </p>
               </>
             ) : (
               <p className="text-cream/60">
                 {selectedTime ? `Select up to ${MAX_SEATS} seats` : 'Choose a showtime'}
-                <span className="sticker ml-2 bg-mint max-sm:hidden">₹0 booking fee</span>
+                <span className="ml-2 text-cream/40 max-sm:hidden">· No booking fee</span>
               </p>
             )}
           </div>
           <button
             onClick={createBooking}
             disabled={!selectedSeats.length || submitting}
-            className="btn-primary flex shrink-0 items-center gap-2 rounded-xl px-6 py-3 disabled:cursor-not-allowed disabled:opacity-40 max-md:px-5 max-md:text-sm"
+            className="btn-primary flex shrink-0 items-center gap-2 rounded-md px-6 py-3 disabled:cursor-not-allowed disabled:opacity-40 max-md:px-5 max-md:text-sm"
           >
             {submitting ? <Loader2Icon className="h-5 w-5 animate-spin" /> : null}
             {submitting ? 'Opening payment…' : 'Proceed to pay'}

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useClerk } from '@clerk/clerk-react';
 import { CalendarIcon, CheckCircle2Icon, ClockIcon, TicketIcon } from 'lucide-react';
-import BlurCircle from '../components/BlurCircle';
 import { useAppContext } from '../context/Appcontext';
 import { tmdbImage } from '../lib/api';
 import { CURRENCY, SEAT_HOLD_MINUTES, formatDateTime, formatRuntime } from '../lib/format';
@@ -39,7 +38,7 @@ const BookingCard = ({ booking, now }) => {
         />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm">
-        <h2 className="truncate text-lg font-semibold sm:text-xl">{movie.originalTitle}</h2>
+        <h2 className="truncate font-display text-3xl">{movie.originalTitle}</h2>
         <p className="flex items-center gap-1.5 text-gray-300">
           <CalendarIcon className="h-4 w-4 shrink-0 text-primary-dull" /> {formatDateTime(show.showDateTime)}
         </p>
@@ -131,8 +130,7 @@ const MyBooking = () => {
 
   return (
     <div className="relative min-h-[80vh] px-4 pb-16 pt-28 sm:px-6 md:px-14 lg:px-24">
-      <BlurCircle top="0" left="0" />
-      <h1 className="text-2xl font-semibold md:text-3xl">Your bookings</h1>
+      <h1 className="font-display text-5xl md:text-6xl">Your bookings</h1>
 
       {loading || !clerkLoaded ? (
         <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -164,7 +162,7 @@ const MyBooking = () => {
           )}
           {past.length > 0 && (
             <>
-              <h2 className="mt-12 text-lg font-medium text-gray-400">Past</h2>
+              <h2 className="mt-12 border-t border-line pt-5 font-display text-3xl text-cream/60">Past</h2>
               <div className="mt-4 grid gap-6 md:grid-cols-2">
                 {past.map((b) => (
                   <BookingCard key={b._id} booking={b} now={now} />

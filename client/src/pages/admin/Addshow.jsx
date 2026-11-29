@@ -3,7 +3,6 @@ import { CheckCircle2Icon, DeleteIcon, Loader2Icon, StarIcon } from 'lucide-reac
 import toast from 'react-hot-toast';
 import Loading from '../../components/Loading';
 import Title from '../../components/Title';
-import BlurCircle from '../../components/BlurCircle';
 import AutoSchedulePanel from '../../components/AutoSchedulePanel';
 import { useAppContext } from '../../context/Appcontext';
 import { CURRENCY, compactNumber } from '../../lib/format';
@@ -118,7 +117,6 @@ const Addshow = () => {
   return (
     <div className="mx-auto w-full max-w-7xl">
       <Title text1="Add" text2="Shows" />
-      <BlurCircle top="100px" left="250px" />
 
       <AutoSchedulePanel onSynced={() => { bumpMovies(); fetchnowplaying(); }} />
       <p className="mt-4 text-sm text-gray-400">

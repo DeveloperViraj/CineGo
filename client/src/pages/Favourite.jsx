@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useClerk } from '@clerk/clerk-react';
 import { HeartIcon } from 'lucide-react';
-import BlurCircle from '../components/BlurCircle';
 import MovieCard, { MovieCardSkeleton, movieGridClass } from '../components/MovieCard';
 import { useAppContext } from '../context/Appcontext';
 
@@ -27,8 +26,7 @@ const Favorite = () => {
 
   return (
     <div className="relative min-h-[80vh] overflow-hidden px-6 pb-16 pt-28 md:px-8 lg:px-16 xl:px-20">
-      <BlurCircle top="80px" right="-40px" />
-      <h1 className="text-2xl font-semibold md:text-3xl">Your favourite movies</h1>
+      <h1 className="font-display text-5xl md:text-6xl">Your favourites</h1>
 
       {favoritesLoading && !favorites.length ? (
         <div className={`${movieGridClass} mt-8`}>
@@ -39,7 +37,7 @@ const Favorite = () => {
       ) : !list.length ? (
         <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center text-gray-400">
           <HeartIcon className="h-12 w-12" />
-          <p>No favourites yet. Tap the ♥ on a movie to save it here.</p>
+          <p>No favourites yet. Tap the heart on a movie to save it here.</p>
           <Link to="/movies" className="rounded-full btn-primary px-6 py-2 font-medium ">
             Browse movies
           </Link>

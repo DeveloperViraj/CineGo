@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RefreshCwIcon, XIcon } from 'lucide-react';
-import BlurCircle from '../components/BlurCircle';
 import MovieCard, { MovieCardSkeleton, movieGridClass } from '../components/MovieCard';
 import { useAppContext } from '../context/Appcontext';
 import { axios } from '../lib/api';
@@ -109,15 +108,13 @@ const Movies = () => {
 
   return (
     <div className="relative min-h-[80vh] overflow-hidden px-6 pb-16 pt-28 md:px-8 lg:px-16 xl:px-20">
-      <BlurCircle top="80px" right="-60px" />
-      <BlurCircle top="500px" left="-80px" />
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-brand text-xs font-semibold uppercase tracking-[0.18em]">
+          <p className="kicker">
             {date ? 'By date' : query ? 'Search' : 'In cinemas'}
           </p>
-          <h1 className="mt-1.5 text-3xl font-bold tracking-tight md:text-4xl">
+          <h1 className="mt-1.5 font-display text-5xl md:text-7xl">
             {date ? (
               <>Showing on {parseDay(date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</>
             ) : query ? (

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import Loading from '../../components/Loading';
 import Title from '../../components/Title';
-import BlurCircle from '../../components/BlurCircle';
 import { useAppContext } from '../../context/Appcontext';
 import { CURRENCY, formatDateTime } from '../../lib/format';
 
@@ -30,7 +29,6 @@ const Listbookings = () => {
   return (
     <div className="relative mx-auto w-full max-w-7xl md:px-4">
       <Title text1="List" text2="Bookings" />
-      <BlurCircle top="0" left="0" />
       <div className="mt-6 overflow-x-auto">
         <table className="min-w-full table-auto border-collapse overflow-hidden rounded-lg text-sm text-white max-md:text-xs">
           <thead>

@@ -50,9 +50,9 @@ const Moviedetails = () => {
   if (notFound) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 pt-24 text-center">
-        <p className="text-2xl font-semibold">Movie not found</p>
-        <p className="text-gray-400">It may no longer be showing.</p>
-        <Link to="/movies" className="mt-2 rounded-full btn-primary px-5 py-2 text-sm font-medium ">
+        <p className="font-display text-5xl">Movie not found</p>
+        <p className="text-cream/60">It may no longer be showing.</p>
+        <Link to="/movies" className="btn-primary mt-2 rounded-md px-5 py-2 text-sm">
           Browse movies
         </Link>
       </div>
@@ -63,7 +63,7 @@ const Moviedetails = () => {
     return (
       <div className="px-6 pt-32 md:px-16 lg:px-24">
         <div className="flex flex-col gap-8 md:flex-row">
-          <div className="skeleton mx-auto aspect-[2/3] w-60 rounded-xl md:mx-0 md:w-80" />
+          <div className="skeleton mx-auto aspect-[2/3] w-60 rounded-md md:mx-0 md:w-80" />
           <div className="flex-1 space-y-4">
             <div className="skeleton h-10 w-2/3 rounded" />
             <div className="skeleton h-4 w-1/3 rounded" />
@@ -99,7 +99,7 @@ const Moviedetails = () => {
           <img
             src={tmdbImage(movie.primaryImage, 'w500')}
             alt={`${movie.originalTitle} poster`}
-            className="aspect-[2/3] w-56 shrink-0 -rotate-2 rounded-2xl border-2 border-ink object-cover shadow-[8px_8px_0_0_#ffd60a] md:w-72 lg:w-80"
+            className="aspect-[2/3] w-56 shrink-0 rounded-md object-cover shadow-2xl shadow-black/60 ring-1 ring-cream/15 md:w-72 lg:w-80"
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = '/fallback-image.svg';
@@ -107,20 +107,20 @@ const Moviedetails = () => {
           />
 
           <div className="relative flex max-w-2xl flex-col gap-4">
-            {language && <p className="font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-pop">✦ {language}</p>}
-            <h1 className="font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] drop-shadow-[0_3px_0_rgba(0,0,0,0.35)] md:text-7xl">
+            {language && <p className="kicker">{language}</p>}
+            <h1 className="font-display text-6xl leading-[0.88] md:text-8xl">
               {movie.originalTitle}
             </h1>
             {movie.tagline && (
-              <p className="w-fit -rotate-1 rounded-md bg-pop px-3 py-1 font-bold text-ink shadow-[3px_3px_0_0_#0f0f12]">{movie.tagline}</p>
+              <p className="text-lg italic text-cream/85">{movie.tagline}</p>
             )}
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[13px] uppercase tracking-wide text-cream/80">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-cream/75">
               {movie.averageRating > 0 && (
                 <span className="flex items-center gap-1.5">
                   <Star className="h-4 w-4 fill-gold text-gold" />
-                  <b className="text-marquee">{Number(movie.averageRating).toFixed(1)}</b>
-                  {movie.numVotes ? <span className="text-gray-400">({compactNumber(movie.numVotes)} votes)</span> : null}
+                  <b className="font-semibold text-cream">{Number(movie.averageRating).toFixed(1)}</b>
+                  {movie.numVotes ? <span className="text-cream/50">({compactNumber(movie.numVotes)} votes)</span> : null}
                 </span>
               )}
               {movie.runtime > 0 && (
@@ -141,7 +141,7 @@ const Moviedetails = () => {
                   <Link
                     key={g}
                     to={`/movies?genre=${encodeURIComponent(g)}`}
-                    className="rounded-full border border-cream/30 bg-ink/40 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-cream/90 backdrop-blur-md transition hover:border-ink hover:bg-marquee hover:text-ink"
+                    className="rounded-full border border-cream/25 bg-ink/40 px-3 py-0.5 text-xs text-cream/85 backdrop-blur-md transition hover:border-cream/70 hover:text-cream"
                   >
                     {g}
                   </Link>
@@ -149,25 +149,25 @@ const Moviedetails = () => {
               </div>
             )}
 
-            <p className="max-w-xl leading-relaxed text-cream/85">{movie.description}</p>
+            <p className="max-w-xl leading-relaxed text-cream/80">{movie.description}</p>
 
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <a
                 href="#dates"
-                className="btn-primary flex items-center gap-2 rounded-xl px-7 py-3.5"
+                className="btn-primary flex items-center gap-2 rounded-md px-7 py-3.5"
               >
                 <TicketIcon className="h-5 w-5" /> Buy tickets
               </a>
               {movie.trailer && (
                 <button
                   onClick={() => setShowTrailer(true)}
-                  className="btn-ghost flex items-center gap-2 rounded-xl px-6 py-3"
+                  className="btn-ghost flex items-center gap-2 rounded-md px-6 py-3.5"
                 >
                   <PlayCircleIcon className="h-5 w-5" /> Watch trailer
                 </button>
               )}
               <button
-                className={`rounded-xl border-2 p-3 transition ${isFaved ? 'border-ink bg-pop text-ink shadow-[3px_3px_0_0_#ffd60a]' : 'border-cream/40 hover:border-pop hover:text-pop'}`}
+                className={`rounded-md border p-3.5 transition ${isFaved ? 'border-cream bg-cream text-ink' : 'border-cream/35 hover:border-cream/70'}`}
                 onClick={() => toggleFavorite(movie)}
                 aria-label={isFaved ? 'Remove from favourites' : 'Add to favourites'}
                 aria-pressed={isFaved}
@@ -183,7 +183,7 @@ const Moviedetails = () => {
 
         {(casts.length > 0 || !loaded) && (
           <section className="pt-16">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight">Cast</h2>
+            <h2 className="border-t border-line pt-5 font-display text-4xl">Cast</h2>
             <div className="no-scrollbar mt-5 flex gap-5 overflow-x-auto pb-2">
               {!loaded
                 ? Array.from({ length: 8 }, (_, i) => (
@@ -209,7 +209,7 @@ const Moviedetails = () => {
                           }}
                         />
                         <p className="mt-2 w-full truncate text-xs font-medium md:text-sm">{name}</p>
-                        {cast?.character && <p className="w-full truncate text-[11px] text-gray-400">{cast.character}</p>}
+                        {cast?.character && <p className="w-full truncate text-[11px] text-cream/50">{cast.character}</p>}
                       </div>
                     );
                   })}
@@ -219,9 +219,9 @@ const Moviedetails = () => {
 
         {similar.length > 0 && (
           <section className="pt-20">
-            <div className="flex items-end justify-between">
-              <h2 className="font-display text-2xl font-extrabold tracking-tight">You may also like</h2>
-              <Link to="/movies" className="group flex items-center gap-2 text-sm text-gray-300 hover:text-white">
+            <div className="flex items-end justify-between border-t border-line pt-5">
+              <h2 className="font-display text-4xl">You may also like</h2>
+              <Link to="/movies" className="group flex items-center gap-2 text-sm font-semibold text-cream/70 hover:text-marquee">
                 View all <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </Link>
             </div>

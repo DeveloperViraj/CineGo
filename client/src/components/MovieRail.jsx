@@ -5,7 +5,7 @@ import MovieCard, { MovieCardSkeleton } from './MovieCard';
 
 // Horizontally scrolling row of movie posters (swipe on touch, arrows on desktop).
 // `renderItem` lets a rail decorate cards (e.g. the ranked "Top 10" rail).
-const MovieRail = ({ eyebrow, title, to, movies = [], loading = false, renderItem, itemClass = 'w-40 sm:w-44 md:w-48 lg:w-52' }) => {
+const MovieRail = ({ title, note, to, movies = [], loading = false, renderItem, itemClass = 'w-40 sm:w-44 md:w-48 lg:w-52' }) => {
   const scroller = useRef(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -28,12 +28,12 @@ const MovieRail = ({ eyebrow, title, to, movies = [], loading = false, renderIte
 
   if (!loading && !movies.length) return null;
 
-  const arrow = 'flex h-10 w-10 items-center justify-center rounded-lg border-2 border-cream/25 transition hover:border-ink hover:bg-marquee hover:text-ink disabled:cursor-default disabled:opacity-25 disabled:hover:bg-transparent disabled:hover:text-current disabled:hover:border-cream/25';
+  const arrow = 'flex h-9 w-9 items-center justify-center rounded-full border border-line transition hover:border-cream/60 disabled:cursor-default disabled:opacity-30 disabled:hover:border-line';
 
   return (
     <section className="relative py-10">
       <div className="px-6 md:px-14 lg:px-24">
-        <SectionHeader eyebrow={eyebrow} title={title} to={to}>
+        <SectionHeader title={title} note={note} to={to}>
           <div className="mr-2 hidden gap-2 md:flex">
             <button className={arrow} onClick={() => scrollBy(-1)} disabled={edges.start} aria-label={`Scroll ${title} left`}>
               <ChevronLeftIcon className="h-5 w-5" />

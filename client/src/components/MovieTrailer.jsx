@@ -27,11 +27,11 @@ const MovieTrailer = () => {
 
   return (
     <section className="px-6 py-10 md:px-14 lg:px-24">
-      <SectionHeader eyebrow="Watch" title="Latest trailers" />
+      <SectionHeader title="Trailers" />
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div>
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl border-2 border-cream/15 bg-black shadow-[8px_8px_0_0_#ffd60a]">
+          <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black ring-1 ring-line">
             {playing ? (
               <iframe
                 key={current.movie._id}
@@ -59,20 +59,20 @@ const MovieTrailer = () => {
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                <span className="bg-brand absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink shadow-[5px_5px_0_0_#ff4f9a] transition group-hover:scale-110 md:h-20 md:w-20">
-                  <PlayIcon className="ml-1 h-7 w-7 fill-ink text-ink md:h-9 md:w-9" />
+                <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-cream/60 bg-ink/40 backdrop-blur-md transition group-hover:scale-105 group-hover:border-cream md:h-20 md:w-20">
+                  <PlayIcon className="ml-1 h-6 w-6 fill-cream text-cream md:h-8 md:w-8" />
                 </span>
-                <span className="absolute bottom-4 left-5 right-5 text-left font-display text-xl font-extrabold tracking-tight md:bottom-6 md:left-7 md:text-4xl">
+                <span className="absolute bottom-4 left-5 right-5 text-left font-display text-3xl uppercase md:bottom-6 md:left-7 md:text-6xl">
                   {current.movie.originalTitle}
                 </span>
               </button>
             )}
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-gray-400">{(current.movie.genres || []).slice(0, 3).join(' • ')}</p>
+            <p className="text-sm text-cream/55">{(current.movie.genres || []).slice(0, 3).join(' / ')}</p>
             <Link
               to={`/movies/${current.movie._id}`}
-              className="btn-primary flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg shadow-white/10 transition "
+              className="btn-primary flex items-center gap-2 rounded-md px-5 py-2.5 text-sm"
             >
               <TicketIcon className="h-4 w-4" /> Book {current.movie.originalTitle}
             </Link>
@@ -91,22 +91,22 @@ const MovieTrailer = () => {
                   setPlaying(true);
                 }}
                 aria-label={`Play trailer: ${t.movie.originalTitle}`}
-                className={`group flex w-44 shrink-0 flex-col gap-2 rounded-xl p-2 text-left transition lg:w-full lg:flex-row lg:items-center lg:gap-3 ${
-                  isCurrent ? 'bg-marquee/10 ring-2 ring-marquee' : 'hover:bg-white/5'
+                className={`group flex w-44 shrink-0 flex-col gap-2 rounded-md p-2 text-left transition lg:w-full lg:flex-row lg:items-center lg:gap-3 ${
+                  isCurrent ? 'bg-cream/[0.06] ring-1 ring-cream/30' : 'hover:bg-cream/[0.04]'
                 }`}
               >
-                <span className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg lg:w-32">
+                <span className="relative aspect-video w-full shrink-0 overflow-hidden rounded-sm lg:w-32">
                   <img src={thumb(t.id, 'mqdefault')} alt="" loading="lazy" className="h-full w-full object-cover" />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition group-hover:bg-black/10">
                     <PlayIcon className="h-5 w-5 fill-white" />
                   </span>
                 </span>
                 <span className="min-w-0">
-                  <span className={`block truncate text-sm font-semibold ${isCurrent ? 'text-primary-dull' : ''}`}>
+                  <span className={`block truncate text-sm font-semibold ${isCurrent ? 'text-marquee' : ''}`}>
                     {t.movie.originalTitle}
                   </span>
                   {t.movie.averageRating > 0 && (
-                    <span className="mt-0.5 flex items-center gap-1 text-xs text-gray-400">
+                    <span className="mt-0.5 flex items-center gap-1 text-xs text-cream/50">
                       <StarIcon className="h-3 w-3 fill-gold text-gold" /> {Number(t.movie.averageRating).toFixed(1)}
                     </span>
                   )}

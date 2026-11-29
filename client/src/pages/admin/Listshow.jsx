@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import Title from '../../components/Title';
 import Loading from '../../components/Loading';
-import BlurCircle from '../../components/BlurCircle';
 import { useAppContext } from '../../context/Appcontext';
 import { CURRENCY, formatDateTime } from '../../lib/format';
 
@@ -52,7 +51,6 @@ const Listshow = () => {
   return (
     <div className="relative mx-auto w-full max-w-7xl md:px-4">
       <Title text1="List" text2="Shows" />
-      <BlurCircle top="0" left="0" />
 
       <div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
         <select

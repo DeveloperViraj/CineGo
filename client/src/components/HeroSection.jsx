@@ -12,23 +12,6 @@ const MAX_SLIDES = 6;
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-// "₹0 fees" stamp that spins slowly — CineGo never adds a booking fee.
-const FeeStamp = ({ className = '' }) => (
-  <div className={`pointer-events-none select-none ${className}`} aria-hidden="true">
-    <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-mint text-ink shadow-[4px_4px_0_0_#0f0f12] ring-2 ring-ink md:h-32 md:w-32">
-      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full animate-[spin_18s_linear_infinite]">
-        <defs>
-          <path id="stampCircle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
-        </defs>
-        <text className="fill-ink font-mono text-[9.5px] font-bold uppercase tracking-[0.18em]">
-          <textPath href="#stampCircle">No booking fee • No booking fee •</textPath>
-        </text>
-      </svg>
-      <span className="font-display text-3xl font-extrabold leading-none md:text-4xl">₹0</span>
-    </div>
-  </div>
-);
-
 // Home hero: an auto-advancing, swipeable carousel of what's on sale right now.
 const HeroSection = () => {
   const { shows } = useAppContext();
@@ -97,11 +80,11 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink to-transparent" />
         <div className="relative z-10 w-full max-w-3xl animate-fade-in px-6 pb-24 md:px-14 md:pb-0 lg:px-24">
-          <h1 className="font-display text-5xl font-extrabold leading-[0.95] tracking-tight md:text-7xl">
-            From screen to seat <span className="text-marquee">in seconds.</span>
+          <h1 className="font-display text-7xl uppercase leading-[0.85] md:text-9xl">
+            From screen to seat <span className="text-marquee">in seconds</span>
           </h1>
-          <p className="mt-5 max-w-md text-lg text-cream/80">Movies in cinemas now. Zero booking fees, always.</p>
-          <Link to="/movies" className="btn-primary mt-8 inline-flex items-center gap-2 rounded-xl px-7 py-3.5">
+          <p className="mt-5 max-w-md text-lg text-cream/80">What&apos;s on in cinemas now. No booking fee, ever.</p>
+          <Link to="/movies" className="btn-primary mt-8 inline-flex items-center gap-2 rounded-md px-7 py-3.5">
             Explore movies <ArrowRight className="h-5 w-5" />
           </Link>
         </div>
@@ -179,91 +162,89 @@ const HeroSection = () => {
                 />
               )}
             </div>
-            <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/40 to-transparent max-md:from-ink/70 max-md:via-ink/25" />
+            <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/45 to-transparent max-md:from-ink/70 max-md:via-ink/30" />
             <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
             <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-ink/70 to-transparent" />
 
             <div className="relative z-10 flex h-full items-end px-6 pb-36 md:items-center md:px-14 md:pb-12 lg:px-24">
               <div className="max-w-3xl" onMouseEnter={() => setHoverPaused(true)} onMouseLeave={() => setHoverPaused(false)}>
-                <div className={`flex flex-wrap items-center gap-2.5 ${anim}`} style={delay(0)}>
-                  <span className="bulbs rounded-lg bg-ink/70 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-marquee">
-                    ★ Now showing ★
+                <p className={`kicker flex flex-wrap items-center gap-x-3 gap-y-1 ${anim}`} style={delay(0)}>
+                  <span className="flex items-center gap-2 text-marquee">
+                    <span className="h-px w-8 bg-marquee" aria-hidden="true" /> Now showing
                   </span>
-                  {(m.genres || []).slice(0, 3).map((g) => (
-                    <span key={g} className="rounded-full border border-cream/30 bg-ink/40 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-cream/90 backdrop-blur-md">
-                      {g}
-                    </span>
-                  ))}
-                </div>
+                  {(m.genres || []).length > 0 && <span className="text-cream/70">{m.genres.slice(0, 3).join(' / ')}</span>}
+                </p>
 
                 <h2
-                  className={`mt-5 font-display text-5xl font-extrabold leading-[0.92] tracking-[-0.03em] drop-shadow-[0_3px_0_rgba(0,0,0,0.35)] sm:text-6xl lg:text-8xl ${anim}`} style={delay(80)}
+                  className={`mt-4 font-display text-7xl uppercase leading-[0.85] sm:text-8xl lg:text-[9.5rem] ${anim}`} style={delay(80)}
                 >
                   {m.originalTitle}
                 </h2>
                 {m.tagline && (
-                  <p className={`mt-4 inline-block -rotate-1 rounded-md bg-pop px-3 py-1 text-base font-bold text-ink shadow-[3px_3px_0_0_#0f0f12] md:text-lg ${anim}`} style={delay(140)}>
+                  <p className={`mt-3 text-lg italic text-cream/85 md:text-xl ${anim}`} style={delay(140)}>
                     {m.tagline}
                   </p>
                 )}
 
-                <div className={`mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[13px] uppercase tracking-wide text-cream/90 ${anim}`} style={delay(180)}>
-                  {m.averageRating > 0 && (
-                    <span className="flex items-center gap-1 font-bold text-marquee">
-                      <StarIcon className="h-4 w-4 fill-marquee" /> {Number(m.averageRating).toFixed(1)}
-                    </span>
-                  )}
-                  {m.runtime > 0 && <span>{formatRuntime(m.runtime)}</span>}
-                  {releaseYear(m.releaseDate) && <span>{releaseYear(m.releaseDate)}</span>}
-                  {languageLabel(m.original_language) && <span>{languageLabel(m.original_language)}</span>}
+                <div className={`mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-cream/75 ${anim}`} style={delay(180)}>
+                  {[
+                    m.averageRating > 0 && (
+                      <span key="r" className="flex items-center gap-1.5 font-semibold text-cream">
+                        <StarIcon className="h-3.5 w-3.5 fill-marquee text-marquee" /> {Number(m.averageRating).toFixed(1)}
+                      </span>
+                    ),
+                    m.runtime > 0 && <span key="t">{formatRuntime(m.runtime)}</span>,
+                    releaseYear(m.releaseDate) && <span key="y">{releaseYear(m.releaseDate)}</span>,
+                    languageLabel(m.original_language) && <span key="l">{languageLabel(m.original_language)}</span>,
+                  ]
+                    .filter(Boolean)
+                    .flatMap((el, k) => (k ? [<span key={`d${k}`} className="h-3 w-px bg-cream/25" aria-hidden="true" />, el] : [el]))}
                 </div>
 
-                <p className={`mt-4 line-clamp-2 max-w-xl text-[15px] leading-relaxed text-cream/85 md:line-clamp-3 md:text-base ${anim}`} style={delay(220)}>
+                <p className={`mt-4 line-clamp-2 max-w-xl text-[15px] leading-relaxed text-cream/75 md:line-clamp-3 md:text-base ${anim}`} style={delay(220)}>
                   {m.description}
                 </p>
 
-                <div className={`mt-7 flex flex-wrap items-center gap-4 ${anim}`} style={delay(260)}>
-                  <Link to={`/movies/${m._id}`} className="btn-primary flex items-center gap-2 rounded-xl px-7 py-3.5 text-base">
+                <div className={`mt-7 flex flex-wrap items-center gap-3 ${anim}`} style={delay(260)}>
+                  <Link to={`/movies/${m._id}`} className="btn-primary flex items-center gap-2 rounded-md px-7 py-3.5 text-base">
                     <TicketIcon className="h-5 w-5" /> Book tickets
                   </Link>
                   {m.trailer && (
-                    <button onClick={() => setTrailer(m)} className="btn-ghost flex items-center gap-2 rounded-xl px-6 py-3">
-                      <PlayIcon className="h-5 w-5 fill-cream" /> Trailer
+                    <button onClick={() => setTrailer(m)} className="btn-ghost flex items-center gap-2 rounded-md px-6 py-3.5">
+                      <PlayIcon className="h-4 w-4 fill-cream" /> Trailer
                     </button>
                   )}
-                  {(m.minPrice || m.nextShow) && (
-                    <span className="font-mono text-xs uppercase tracking-wide text-cream/80 max-sm:w-full">
-                      {m.minPrice ? (
-                        <>
-                          from <b className="text-marquee">{CURRENCY}{m.minPrice}</b> all-in
-                        </>
-                      ) : null}
-                      {m.minPrice && m.nextShow ? ' · ' : ''}
-                      {m.nextShow ? `next ${formatNextShow(m.nextShow)}` : ''}
-                    </span>
-                  )}
                 </div>
+                {(m.minPrice || m.nextShow) && (
+                  <p className={`mt-4 text-sm text-cream/65 ${anim}`} style={delay(300)}>
+                    {m.minPrice ? (
+                      <>
+                        From <b className="font-semibold text-cream">{CURRENCY}{m.minPrice}</b>, no booking fee
+                      </>
+                    ) : null}
+                    {m.minPrice && m.nextShow ? ' · ' : ''}
+                    {m.nextShow ? `Next show ${formatNextShow(m.nextShow).replace(/^(Today|Tomorrow)/, (w) => w.toLowerCase())}` : ''}
+                  </p>
+                )}
               </div>
             </div>
           </div>
         );
       })}
 
-      <FeeStamp className="absolute right-6 top-24 z-30 hidden md:block lg:right-24 lg:top-28" />
-
       {count > 1 && (
         <>
           <button
             onClick={prev}
             aria-label="Previous movie"
-            className="absolute left-4 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-xl border-2 border-cream/70 bg-ink/50 opacity-0 backdrop-blur-md transition hover:bg-marquee hover:text-ink focus-visible:opacity-100 group-hover/hero:opacity-100 md:flex"
+            className="absolute left-4 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-cream/40 bg-ink/40 opacity-0 backdrop-blur-md transition hover:border-cream hover:bg-ink/70 focus-visible:opacity-100 group-hover/hero:opacity-100 md:flex"
           >
             <ChevronLeftIcon className="h-6 w-6" />
           </button>
           <button
             onClick={next}
             aria-label="Next movie"
-            className="absolute right-4 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-xl border-2 border-cream/70 bg-ink/50 opacity-0 backdrop-blur-md transition hover:bg-marquee hover:text-ink focus-visible:opacity-100 group-hover/hero:opacity-100 md:flex"
+            className="absolute right-4 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-cream/40 bg-ink/40 opacity-0 backdrop-blur-md transition hover:border-cream hover:bg-ink/70 focus-visible:opacity-100 group-hover/hero:opacity-100 md:flex"
           >
             <ChevronRightIcon className="h-6 w-6" />
           </button>
@@ -273,9 +254,9 @@ const HeroSection = () => {
               <button
                 onClick={() => setUserPaused((p) => !p)}
                 aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-cream/70 bg-ink/50 backdrop-blur-md transition hover:bg-marquee hover:text-ink"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-cream/40 bg-ink/40 backdrop-blur-md transition hover:border-cream"
               >
-                {userPaused ? <PlayIcon className="h-4 w-4 fill-current" /> : <PauseIcon className="h-4 w-4 fill-current" />}
+                {userPaused ? <PlayIcon className="h-3.5 w-3.5 fill-current" /> : <PauseIcon className="h-3.5 w-3.5 fill-current" />}
               </button>
               <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose a featured movie">
                 {slides.map((m, i) => (
@@ -285,12 +266,12 @@ const HeroSection = () => {
                     aria-selected={i === active}
                     aria-label={`Show ${m.originalTitle}`}
                     onClick={() => goTo(i)}
-                    className={`relative h-2 overflow-hidden rounded-full bg-cream/25 transition-all duration-300 hover:bg-cream/40 ${i === active ? 'w-14' : 'w-6'}`}
+                    className={`relative h-[3px] overflow-hidden bg-cream/25 transition-all duration-300 hover:bg-cream/50 ${i === active ? 'w-14' : 'w-6'}`}
                   >
                     {i === active && (
                       <span
                         key={`p-${state.active}`}
-                        className="animate-hero-progress absolute inset-0 rounded-full bg-marquee"
+                        className="animate-hero-progress absolute inset-0 bg-marquee"
                         style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused ? 'paused' : 'running' }}
                         onAnimationEnd={next}
                       />
@@ -298,26 +279,25 @@ const HeroSection = () => {
                   </button>
                 ))}
               </div>
-              <span className="ml-1 font-mono text-xs font-bold tabular-nums text-cream/80">
+              <span className="ml-1 font-mono text-xs tabular-nums text-cream/70">
                 {String(active + 1).padStart(2, '0')}/{String(count).padStart(2, '0')}
               </span>
             </div>
 
             {upNext.length > 0 && (
               <div className="hidden items-end gap-3 lg:flex" aria-label="Up next">
-                <span className="mb-1 mr-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-marquee">Up next →</span>
-                {upNext.map((m, k) => (
+                <span className="kicker mb-6 mr-1">Up next</span>
+                {upNext.map((m) => (
                   <button
                     key={m._id}
                     onClick={() => goTo(slides.indexOf(m), 1)}
-                    style={{ '--r': `${k % 2 ? 2 : -2}deg`, transform: `rotate(${k % 2 ? 2 : -2}deg)` }}
-                    className="group/thumb relative aspect-video w-40 overflow-hidden rounded-lg border-2 border-cream/80 shadow-[4px_4px_0_0_#0f0f12] transition hover:-translate-y-1 hover:border-marquee"
+                    className="group/thumb w-40 text-left"
                     aria-label={`Show ${m.originalTitle}`}
                   >
-                    <img src={tmdbImage(m.backdrop, 'w300')} alt="" loading="lazy" className="h-full w-full object-cover" />
-                    <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/90 to-transparent px-2 pb-1 pt-5 text-left text-xs font-bold">
-                      {m.originalTitle}
+                    <span className="block aspect-video overflow-hidden rounded-sm ring-1 ring-cream/25 transition group-hover/thumb:ring-cream/70">
+                      <img src={tmdbImage(m.backdrop, 'w300')} alt="" loading="lazy" className="h-full w-full object-cover opacity-80 transition group-hover/thumb:opacity-100" />
                     </span>
+                    <span className="mt-1.5 block truncate text-xs font-medium text-cream/70 group-hover/thumb:text-cream">{m.originalTitle}</span>
                   </button>
                 ))}
               </div>

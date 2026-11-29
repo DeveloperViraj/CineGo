@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAppContext } from '../../context/Appcontext';
 import Title from '../../components/Title';
-import BlurCircle from '../../components/BlurCircle';
 import toast from 'react-hot-toast';
 
 export default function AdminAccess() {
@@ -31,7 +30,6 @@ export default function AdminAccess() {
     return (
       <div className="relative">
         <Title text1="Admin" text2="Access" />
-        <BlurCircle top="0" left="0" />
         <div className="mt-6 max-w-xl rounded-xl border border-gray-700/60 overflow-hidden">
           <div className="p-4 backdrop-blur-sm bg-white/5 select-none pointer-events-none">
             <p className="text-sm text-gray-400">
@@ -48,7 +46,6 @@ export default function AdminAccess() {
   return (
     <div className="w-full md:px-4 relative">
       <Title text1="Admin" text2="Access" />
-      <BlurCircle top="0" left="0" />
 
       <div className="mt-6 max-w-lg space-y-3">
         <label className="text-sm font-medium">Grant admin by email</label>

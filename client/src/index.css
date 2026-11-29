@@ -4,68 +4,73 @@
 @import "tailwindcss";
 
 /*
- * CineGo design tokens — "Retro marquee pop".
- * Old-school cinema (marquee lights, ticket stubs, typewritten tickets) with loud,
- * playful colours: marquee yellow for actions, hot pink / mint / sky for stickers.
+ * CineGo design tokens: "Picture house".
+ * An independent-cinema programme rather than an app: warm black, paper cream,
+ * one marquee-yellow accent, condensed poster type, hairline rules. No emoji,
+ * no stickers; colour comes from the films themselves.
  */
 @theme {
-    --color-ink: #0f0f12;            /* page background */
-    --color-ink-2: #18181e;          /* raised surfaces */
-    --color-ink-3: #23232b;          /* inputs, hover surfaces */
-    --color-line: rgb(255 255 255 / 0.1);
-    --color-cream: #fff4de;          /* paper / ticket stock */
+    --color-ink: #0e0d0c;            /* page background */
+    --color-ink-2: #171614;          /* raised surfaces */
+    --color-ink-3: #22201d;          /* inputs, hover surfaces */
+    --color-line: rgb(242 236 226 / 0.12);
+    --color-cream: #f2ece2;          /* paper / ticket stock, body text */
 
-    --color-marquee: #ffd60a;        /* primary pop: buttons, selected states */
-    --color-pop: #ff4f9a;            /* hot pink stickers & hard shadows */
-    --color-mint: #3cf0c5;           /* "good news" stickers: ₹0 fees, savers */
-    --color-sky: #59a8ff;
+    --color-marquee: #ffd60a;        /* the one accent: actions, selection */
+    --color-pop: #e5534b;            /* status only: almost full, errors */
+    --color-mint: #7ccf9b;           /* status only: saver prices, available */
+    --color-sky: #8fb8e8;
 
-    /* Aliases kept so every existing class follows the new palette */
+    /* Aliases kept so existing classes follow the palette */
     --color-primary: #ffd60a;
-    --color-primary-dull: #ffe36b;
+    --color-primary-dull: #ffe066;
     --color-gold: #ffd60a;
 
-    --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "League Gothic", "Oswald", Impact, ui-sans-serif, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* ---------- signature pieces ---------- */
 
-/* Chunky "pressable" button with a hard offset shadow */
 @utility btn-primary {
     background-color: var(--color-marquee);
     color: var(--color-ink);
-    font-weight: 700;
-    border: 2px solid var(--color-ink);
-    box-shadow: 4px 4px 0 0 var(--color-pop);
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    font-weight: 600;
+    transition: background-color 0.15s ease, transform 0.1s ease;
     &:hover {
-        transform: translate(-2px, -2px);
-        box-shadow: 6px 6px 0 0 var(--color-pop);
+        background-color: #ffe14d;
     }
     &:active {
-        transform: translate(2px, 2px);
-        box-shadow: 0 0 0 0 var(--color-pop);
+        transform: translateY(1px);
     }
     &:disabled {
         transform: none;
-        box-shadow: none;
+        background-color: var(--color-marquee);
     }
 }
 
-/* Outline button in ticket-cream */
 @utility btn-ghost {
     color: var(--color-cream);
-    font-weight: 700;
-    border: 2px solid rgb(255 244 222 / 0.85);
-    background-color: rgb(15 15 18 / 0.35);
+    font-weight: 600;
+    border: 1px solid rgb(242 236 226 / 0.35);
+    background-color: rgb(14 13 12 / 0.35);
     backdrop-filter: blur(8px);
-    transition: background-color 0.15s ease, transform 0.12s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
     &:hover {
-        background-color: rgb(255 244 222 / 0.14);
-        transform: translate(-1px, -1px);
+        border-color: rgb(242 236 226 / 0.7);
+        background-color: rgb(242 236 226 / 0.08);
     }
+}
+
+/* Small uppercase label used for metadata (sparingly) */
+@utility kicker {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(242 236 226 / 0.55);
 }
 
 /* Kept for older markup: solid marquee yellow */
@@ -88,47 +93,11 @@
         radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
 }
 
-/* Rotated sticker label */
-@utility sticker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    border: 2px solid var(--color-ink);
-    border-radius: 999px;
-    padding: 0.25rem 0.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-ink);
-    box-shadow: 3px 3px 0 0 var(--color-ink);
-}
-
-/* Marquee sign with blinking bulbs */
-@keyframes bulbs {
-    0%, 100% { border-color: var(--color-marquee); box-shadow: 0 0 14px rgb(255 214 10 / 0.45); }
-    50% { border-color: var(--color-pop); box-shadow: 0 0 14px rgb(255 79 154 / 0.45); }
-}
-@utility bulbs {
-    border: 3px dotted var(--color-marquee);
-    animation: bulbs 1.2s steps(2, jump-none) infinite;
-}
-
-/* Infinite scrolling ticker */
-@keyframes ticker {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(-50%, 0, 0); }
-}
-.animate-ticker {
-    animation: ticker 40s linear infinite;
-}
-
 /* ---------- base ---------- */
 
 * {
     scrollbar-width: thin;
-    scrollbar-color: #3b3b46 var(--color-ink);
+    scrollbar-color: #3a3632 var(--color-ink);
 }
 
 html {
@@ -137,26 +106,19 @@ html {
 }
 
 body {
-    color: #f6f2ea;
+    color: var(--color-cream);
     background-color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle film grain over everything (purely decorative, never blocks clicks) */
-body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 70;
-    pointer-events: none;
-    opacity: 0.07;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-
+/* Condensed poster type: one weight only, so never fake-bold it */
 h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+    text-transform: uppercase;
 }
 
 ::selection {
@@ -236,16 +198,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     animation-fill-mode: both;
 }
 
-/* Sticker wobble on hover */
-@keyframes wobble {
-    0%, 100% { transform: rotate(var(--r, -6deg)); }
-    50% { transform: rotate(calc(var(--r, -6deg) * -1)); }
-}
-.hover-wobble:hover {
-    animation: wobble 0.5s ease-in-out;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .skeleton::after, .animate-fade-in, .animate-ken-burns, .animate-ticker, .hover-wobble:hover { animation: none; }
-    .bulbs { animation: none; }
+    .skeleton::after, .animate-fade-in, .animate-ken-burns { animation: none; }
 }

@@ -53,11 +53,12 @@ const Navbar = () => {
     navigate(`/movies?query=${encodeURIComponent(query)}`);
   };
 
-  // Active link gets a soft pill on desktop and the accent colour on mobile
-  // Active page: marquee-yellow pill; typewriter labels
+  // Active page: cream text with a thin marquee underline
   const linkClass = ({ isActive }) =>
-    `rounded-lg px-4 py-1.5 font-mono text-[13px] font-bold uppercase tracking-wider transition max-md:text-base ${
-      isActive ? 'bg-marquee text-ink' : 'text-cream/80 hover:text-marquee'
+    `relative px-3 py-1.5 text-[15px] font-medium transition max-md:text-2xl ${
+      isActive
+        ? 'text-cream after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:bg-marquee'
+        : 'text-cream/65 hover:text-cream'
     }`;
 
   const links = [
@@ -79,7 +80,7 @@ const Navbar = () => {
 
       {/* center nav links */}
       <nav
-        className={`z-50 flex flex-col items-center gap-6 overflow-hidden transition-[width] duration-300 max-md:absolute max-md:left-0 max-md:top-0 max-md:h-screen max-md:justify-center max-md:bg-ink/95 max-md:text-lg max-md:font-medium max-md:backdrop-blur md:flex-row md:gap-1 md:rounded-xl md:border-2 md:border-cream/15 md:bg-ink/60 md:p-1 md:backdrop-blur-xl ${
+        className={`z-50 flex flex-col items-center gap-6 overflow-hidden transition-[width] duration-300 max-md:absolute max-md:left-0 max-md:top-0 max-md:h-screen max-md:justify-center max-md:bg-ink/95 max-md:text-lg max-md:font-medium max-md:backdrop-blur md:flex-row md:gap-2 ${
           isOpen ? 'max-md:w-full' : 'max-md:w-0'
         }`}
       >
@@ -119,9 +120,9 @@ const Navbar = () => {
         {!user ? (
           <button
             onClick={() => openSignIn()}
-            className="btn-primary cursor-pointer rounded-lg px-4 py-1.5 font-mono text-[13px] uppercase tracking-wider sm:px-6 sm:py-2"
+            className="btn-primary cursor-pointer rounded-md px-4 py-1.5 text-sm sm:px-5 sm:py-2"
           >
-            Login
+            Sign in
           </button>
         ) : (
           <UserButton>
@@ -155,7 +156,7 @@ const Navbar = () => {
                 e.preventDefault();
                 runSearch(q);
               }}
-              className="flex items-center gap-3 rounded-xl border-2 border-ink bg-cream px-4 text-ink shadow-[6px_6px_0_0_#ffd60a]"
+              className="flex items-center gap-3 rounded-md bg-cream px-4 text-ink shadow-2xl shadow-black/50"
             >
               <SearchIcon className="h-5 w-5 text-ink/60" />
               <input
@@ -173,7 +174,7 @@ const Navbar = () => {
                 <button
                   key={s}
                   onClick={() => runSearch(s)}
-                  className="rounded-lg border-2 border-cream/25 bg-ink/60 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wide text-cream transition hover:border-ink hover:bg-marquee hover:text-ink"
+                  className="rounded-full border border-cream/25 bg-ink/60 px-3 py-1 text-sm text-cream/85 transition hover:border-cream/70 hover:text-cream"
                 >
                   {s}
                 </button>

@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import Loading from '../../components/Loading';
 import Title from '../../components/Title';
-import BlurCircle from '../../components/BlurCircle';
 import AutoSchedulePanel from '../../components/AutoSchedulePanel';
 import { useAppContext } from '../../context/Appcontext';
 import { tmdbImage } from '../../lib/api';
@@ -45,7 +44,6 @@ const Dashboard = () => {
     <div className="mx-auto w-full max-w-7xl">
       <Title text1="Admin" text2="Dashboard" />
       <div className="relative">
-        <BlurCircle top="0" left="0" />
       </div>
 
       <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
