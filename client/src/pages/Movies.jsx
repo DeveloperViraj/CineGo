@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { RefreshCwIcon, XIcon } from 'lucide-react';
+import { RefreshCwIcon, ShuffleIcon, XIcon } from 'lucide-react';
 import MovieCard, { MovieCardSkeleton, movieGridClass } from '../components/MovieCard';
 import { useAppContext } from '../context/Appcontext';
 import { axios } from '../lib/api';
 import { CURRENCY, formatDateLong, parseDay } from '../lib/format';
+import { VIBES, vibeById, moviesForVibe } from '../lib/vibes';
+import SpinReel from '../components/SpinReel';
 
 const SORTS = {
   popular: { label: 'Popular', fn: () => 0 },
@@ -37,6 +39,8 @@ const Movies = () => {
   // "Book by date" links search for that day; the server understands YYYY-MM-DD
   const query = (params.get('query') || '').trim() || date;
   const genre = params.get('genre') || '';
+  const vibe = vibeById(params.get('vibe'));
+  const [spin, setSpin] = useState(false);
   const sort = SORTS[params.get('sort')] ? params.get('sort') : 'popular';
 
   // Natural-language search runs on the server (dates, times, prices, genres, titles)
@@ -76,9 +80,10 @@ const Movies = () => {
 
   const list = useMemo(() => {
     let base = query ? search.movies : shows;
+    if (vibe) base = moviesForVibe(base, vibe);
     if (genre) base = base.filter((m) => (m.genres || []).includes(genre));
     return sort === 'popular' ? base : [...base].sort(SORTS[sort].fn);
-  }, [query, search.movies, shows, genre, sort]);
+  }, [query, search.movies, shows, genre, sort, vibe]);
 
   const clearSearch = () => {
     const next = new URLSearchParams(params);
@@ -112,13 +117,15 @@ const Movies = () => {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="kicker">
-            {date ? 'By date' : query ? 'Search' : 'In cinemas'}
+            {date ? 'By date' : query ? 'Search' : vibe ? 'In the mood for' : 'In cinemas'}
           </p>
           <h1 className="mt-1.5 font-display text-5xl md:text-7xl">
             {date ? (
               <>Showing on {parseDay(date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</>
             ) : query ? (
               <>Results for “{query}”</>
+            ) : vibe ? (
+              vibe.label
             ) : (
               'Now showing'
             )}
@@ -126,7 +133,7 @@ const Movies = () => {
           {appliedChips.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {appliedChips.map((c) => (
-                <span key={c} className="rounded-full bg-primary/15 px-3 py-1 text-xs font-medium text-primary-dull ring-1 ring-primary/30">
+                <span key={c} className="rounded-full border border-cream/25 px-3 py-1 text-xs text-cream/80">
                   {c}
                 </span>
               ))}
@@ -138,17 +145,23 @@ const Movies = () => {
           {query && (
             <button
               onClick={clearSearch}
-              className="flex items-center gap-1 rounded-full bg-white/8 px-3 py-1.5 text-sm text-gray-200 ring-1 ring-line hover:bg-white/15"
+              className="flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-sm text-cream/80 transition hover:border-cream/50"
             >
               <XIcon className="h-4 w-4" /> {date ? 'All dates' : 'Clear search'}
             </button>
           )}
+          <button
+            onClick={() => setSpin(true)}
+            className="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm text-cream/80 transition hover:border-marquee hover:text-marquee"
+          >
+            <ShuffleIcon className="h-4 w-4" /> Surprise me
+          </button>
           <label className="sr-only" htmlFor="sort">Sort movies</label>
           <select
             id="sort"
             value={sort}
             onChange={(e) => setParam('sort', e.target.value === 'popular' ? '' : e.target.value)}
-            className="rounded-full bg-ink-2 px-3 py-1.5 text-sm text-gray-200 outline-none ring-1 ring-line focus:ring-primary"
+            className="rounded-full bg-ink-2 px-3 py-1.5 text-sm text-cream/80 outline-none ring-1 ring-line focus:ring-marquee"
           >
             {Object.entries(SORTS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -159,6 +172,21 @@ const Movies = () => {
         </div>
       </div>
 
+      {/* Mood chips */}
+      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
+        {VIBES.map((v) => (
+          <button
+            key={v.id}
+            onClick={() => setParam('vibe', vibe?.id === v.id ? '' : v.id)}
+            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition ${
+              vibe?.id === v.id ? 'border-marquee bg-marquee font-semibold text-ink' : 'border-line text-cream/75 hover:border-cream/50 hover:text-cream'
+            }`}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+
       {genres.length > 1 && (
         <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
           {['', ...genres].map((g) => (
@@ -167,8 +195,8 @@ const Movies = () => {
               onClick={() => setParam('genre', g)}
               className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition ${
                 genre === g
-                  ? 'btn-primary shadow-md shadow-white/10'
-                  : 'bg-white/5 text-gray-300 ring-1 ring-line hover:bg-white/10 hover:text-white'
+                  ? 'border border-cream bg-cream text-ink'
+                  : 'border border-line text-cream/70 hover:border-cream/50 hover:text-cream'
               }`}
             >
               {g || 'All'}
@@ -184,18 +212,18 @@ const Movies = () => {
           ))}
         </div>
       ) : list.length === 0 ? (
-        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center text-gray-300">
-          <p className="text-lg">{query || genre ? 'No movies match that.' : 'No shows are on sale right now.'}</p>
-          <p className="max-w-md text-sm text-gray-400">
-            {query || genre
+        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center text-cream/75">
+          <p className="text-lg">{query || genre || vibe ? 'No movies match that.' : 'No shows are on sale right now.'}</p>
+          <p className="max-w-md text-sm text-cream/55">
+            {query || genre || vibe
               ? 'Try another title, genre or day — e.g. “action this weekend”.'
               : 'New shows are scheduled automatically every day. Please try again in a moment.'}
           </p>
           <button
-            onClick={() => (query || genre ? setParams({}, { replace: true }) : bumpMovies())}
-            className="mt-2 flex items-center gap-2 rounded-full btn-primary px-5 py-2 text-sm font-medium "
+            onClick={() => (query || genre || vibe ? setParams({}, { replace: true }) : bumpMovies())}
+            className="btn-primary mt-2 flex items-center gap-2 rounded-md px-5 py-2 text-sm"
           >
-            <RefreshCwIcon className="h-4 w-4" /> {query || genre ? 'Show all movies' : 'Refresh'}
+            <RefreshCwIcon className="h-4 w-4" /> {query || genre || vibe ? 'Show all movies' : 'Refresh'}
           </button>
         </div>
       ) : (
@@ -205,6 +233,8 @@ const Movies = () => {
           ))}
         </div>
       )}
+
+      {spin && <SpinReel movies={list.length ? list : shows} onClose={() => setSpin(false)} />}
     </div>
   );
 };
