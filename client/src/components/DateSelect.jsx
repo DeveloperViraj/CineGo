@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClockIcon } from 'lucide-react';
 import { CURRENCY, dayLabel, formatTime, parseDay } from '../lib/format';
+import { fillLabel } from '../lib/seats';
 
 // Pick a date, then a showtime — clicking a showtime goes straight to seat selection.
 const DateSelect = ({ datetime = {}, id, loading = false }) => {
@@ -67,6 +68,11 @@ const DateSelect = ({ datetime = {}, id, loading = false }) => {
                       {slot.price}
                     </span>
                   ) : null}
+                  {fillLabel(slot.booked, slot.capacity) && (
+                    <span className={`font-sans text-[10px] font-semibold uppercase tracking-wide ${fillLabel(slot.booked, slot.capacity).tone}`}>
+                      {fillLabel(slot.booked, slot.capacity).text}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>

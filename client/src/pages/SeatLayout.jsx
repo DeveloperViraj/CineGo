@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ClockIcon, Loader2Icon } from 'lucide-react';
+import { ArmchairIcon, ArrowLeft, ArrowRight, ClockIcon, Loader2Icon, MinusIcon, PlusIcon } from 'lucide-react';
 import { useClerk } from '@clerk/clerk-react';
 import toast from 'react-hot-toast';
 import { assets } from '../assets/assets';
 import Loading from '../components/Loading';
 import { useAppContext } from '../context/Appcontext';
 import { CURRENCY, dayLabel, formatTime, parseDay } from '../lib/format';
-
-const ROWS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
-const SEATS_PER_ROW = 9;
-const MAX_SEATS = 5;
+import { ROWS, SEATS_PER_ROW, MAX_SEATS, bestSeats, fillLabel, parseSeat } from '../lib/seats';
+import SeatView from '../components/SeatView';
 
 const SeatLayout = () => {
   const { axios, authHeaders, user } = useAppContext();
@@ -24,6 +22,7 @@ const SeatLayout = () => {
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [occupiedSeats, setOccupiedSeats] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+  const [party, setParty] = useState(2);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,6 +83,15 @@ const SeatLayout = () => {
     setSelectedSeats((prev) => (prev.includes(seatId) ? prev.filter((s) => s !== seatId) : [...prev, seatId]));
   };
 
+  // One tap: the best block of seats together, nearest the sweet spot
+  const pickBest = () => {
+    if (!selectedTime) return toast('Please select a showtime first');
+    const seats = bestSeats(occupiedSeats, party);
+    if (!seats.length) return toast.error('No seats left for this show');
+    setSelectedSeats(seats);
+    toast.success(`Picked ${seats.join(', ')} for you`, { id: 'best' });
+  };
+
   const createBooking = async () => {
     if (!user) {
       toast('Please sign in to book');
@@ -112,7 +120,7 @@ const SeatLayout = () => {
   if (error) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 pt-24 text-center">
-        <p className="text-xl font-semibold">Could not load this show.</p>
+        <p className="font-display text-4xl">Could not load this show</p>
         <Link to={`/movies/${id}`} className="btn-primary rounded-md px-5 py-2 text-sm">
           Back to movie
         </Link>
@@ -213,36 +221,95 @@ const SeatLayout = () => {
               <ClockIcon className="h-4 w-4 opacity-60" />
               {formatTime(item.time)}
               {item.price ? <span className="text-xs opacity-75">{CURRENCY}{item.price}</span> : null}
+              {fillLabel(item.booked, item.capacity) && (
+                <span
+                  className={`font-sans text-[10px] font-semibold uppercase tracking-wide ${
+                    selectedTime?.showId === item.showId ? 'text-ink/70' : fillLabel(item.booked, item.capacity).tone
+                  }`}
+                >
+                  {fillLabel(item.booked, item.capacity).text}
+                </span>
+              )}
             </button>
           ))
         )}
       </div>
 
-      {/* Seat map */}
+      {/* Seat map + smart tools */}
       {selectedTime && (
-        <div className="mt-10 flex flex-col items-center">
-          <img src={assets.screenImage} alt="" className="w-full max-w-xl" />
-          <p className="kicker mb-8">Screen</p>
+        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="flex flex-col items-center">
+            <img src={assets.screenImage} alt="" className="w-full max-w-xl" />
+            <p className="kicker mb-8">Screen</p>
 
-          <div className="no-scrollbar w-full overflow-x-auto">
-            <div className="mx-auto flex w-max flex-col gap-2">
-              {ROWS.map((row, i) => (
-                <div key={row} className={`flex items-center gap-1.5 sm:gap-2 ${i === 2 || i === 7 ? 'mt-4' : ''}`}>
-                  <span className="w-5 text-center font-mono text-xs text-cream/35">{row}</span>
-                  {Array.from({ length: 4 }, (_, k) => seat(row, k + 1))}
-                  <span className="w-4 sm:w-6" />
-                  {Array.from({ length: SEATS_PER_ROW - 4 }, (_, k) => seat(row, k + 5))}
-                  <span className="w-5 text-center font-mono text-xs text-cream/35">{row}</span>
-                </div>
-              ))}
+            <div className="no-scrollbar w-full overflow-x-auto">
+              <div className="mx-auto flex w-max flex-col gap-2">
+                {ROWS.map((row, i) => (
+                  <div key={row} className={`flex items-center gap-1.5 sm:gap-2 ${i === 2 || i === 7 ? 'mt-4' : ''}`}>
+                    <span className="w-5 text-center font-mono text-xs text-cream/35">{row}</span>
+                    {Array.from({ length: 4 }, (_, k) => seat(row, k + 1))}
+                    <span className="w-4 sm:w-6" />
+                    {Array.from({ length: SEATS_PER_ROW - 4 }, (_, k) => seat(row, k + 5))}
+                    <span className="w-5 text-center font-mono text-xs text-cream/35">{row}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-wrap justify-center gap-6 text-xs text-cream/60">
+              <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-sm border border-cream/25" /> Available</span>
+              <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-sm bg-marquee" /> Selected</span>
+              <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-sm bg-cream/[0.07]" /> Booked</span>
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-6 text-xs text-cream/60">
-            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-sm border border-cream/25" /> Available</span>
-            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-sm bg-marquee" /> Selected</span>
-            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-sm bg-cream/[0.07]" /> Booked</span>
-          </div>
+          <aside className="flex flex-col gap-6 lg:sticky lg:top-28">
+            {/* Best seats for me */}
+            <div className="rounded-lg border border-line bg-ink-2 p-5">
+              <p className="flex items-center gap-2 font-display text-3xl">
+                <ArmchairIcon className="h-5 w-5 text-marquee" /> Best seats
+              </p>
+              <p className="mt-1 text-sm text-cream/60">Seats together, as close to the middle of the hall as we can get.</p>
+              <div className="mt-4 flex items-center gap-3">
+                <div className="flex items-center rounded-md border border-line">
+                  <button
+                    onClick={() => setParty((p) => Math.max(1, p - 1))}
+                    className="px-2.5 py-2 text-cream/70 hover:text-cream"
+                    aria-label="Fewer people"
+                  >
+                    <MinusIcon className="h-4 w-4" />
+                  </button>
+                  <span className="w-8 text-center font-mono" aria-live="polite">{party}</span>
+                  <button
+                    onClick={() => setParty((p) => Math.min(MAX_SEATS, p + 1))}
+                    className="px-2.5 py-2 text-cream/70 hover:text-cream"
+                    aria-label="More people"
+                  >
+                    <PlusIcon className="h-4 w-4" />
+                  </button>
+                </div>
+                <button
+                  onClick={pickBest}
+                  className="btn-primary flex-1 rounded-md px-4 py-2 text-sm"
+                >
+                  Pick for me
+                </button>
+              </div>
+            </div>
+
+            {/* View from your seat */}
+            {selectedSeats.length > 0 ? (
+              <SeatView
+                seat={[...selectedSeats].sort((x, y) => parseSeat(x).col - parseSeat(y).col)[Math.floor(selectedSeats.length / 2)]}
+                backdrop={show.movie.backdrop}
+                title={show.movie.originalTitle}
+              />
+            ) : (
+              <p className="rounded-lg border border-dashed border-line p-5 text-sm text-cream/55">
+                Pick a seat to preview how the screen looks from it.
+              </p>
+            )}
+          </aside>
         </div>
       )}
 

@@ -31,6 +31,8 @@ import {
 } from "../lib/autoSchedule.js";
 
 const VERBOSE = process.env.VERBOSE_LOG === "1";
+// Seat map used by the frontend: rows A–L × 9 seats
+const SCREEN_CAPACITY = 108;
 const HOUR = 60 * 60 * 1000;
 const APP_TZ = () => process.env.APP_TIMEZONE || "Asia/Kolkata";
 
@@ -159,16 +161,24 @@ async function loadMovieWithShows(movieIdStr) {
   }
 
   const shows = await Show.find({ movie: movie._id, showDateTime: { $gte: new Date() } })
-    .select("showDateTime showprice")
+    .select("showDateTime showprice occupiedSeats")
     .sort({ showDateTime: 1 })
     .lean();
 
   // Group by the cinema's local date (the old code grouped by UTC date, so late-night
-  // shows in India could appear under the previous day)
+  // shows in India could appear under the previous day). `booked` lets the frontend
+  // show "Filling fast" / "Almost full" without fetching every seat map.
   const datetime = {};
   for (const s of shows) {
     const key = dayKey(new Date(s.showDateTime));
-    (datetime[key] ||= []).push({ time: s.showDateTime, showId: s._id, price: s.showprice });
+    const booked = Object.values(s.occupiedSeats || {}).filter(Boolean).length;
+    (datetime[key] ||= []).push({
+      time: s.showDateTime,
+      showId: s._id,
+      price: s.showprice,
+      booked,
+      capacity: SCREEN_CAPACITY,
+    });
   }
   return { movie, datetime };
 }
