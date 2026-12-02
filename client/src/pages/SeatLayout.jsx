@@ -9,6 +9,7 @@ import { useAppContext } from '../context/Appcontext';
 import { CURRENCY, dayLabel, formatTime, parseDay } from '../lib/format';
 import { ROWS, SEATS_PER_ROW, MAX_SEATS, bestSeats, fillLabel, parseSeat } from '../lib/seats';
 import SeatView from '../components/SeatView';
+import { priceCalendar, isSaverSlot } from '../lib/prices';
 
 const SeatLayout = () => {
   const { axios, authHeaders, user } = useAppContext();
@@ -40,6 +41,7 @@ const SeatLayout = () => {
   const dates = useMemo(() => Object.keys(show?.datetime || {}).sort(), [show]);
   const slots = useMemo(() => show?.datetime?.[date] || [], [show, date]);
   const selectedTime = slots.find((s) => s.showId === params.get('show')) || null;
+  const prices = useMemo(() => priceCalendar(show?.datetime || {}), [show]);
 
   // Pre-select the first showtime of the day so seats are visible immediately
   useEffect(() => {
@@ -185,12 +187,18 @@ const SeatLayout = () => {
             <button
               key={d}
               onClick={() => navigate(`/movies/${id}/${d}`, { replace: true })}
-              className={`flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-md border text-center transition ${
+              className={`flex h-[72px] w-14 shrink-0 flex-col items-center justify-center rounded-md border text-center transition ${
                 active ? 'border-marquee bg-marquee text-ink' : 'border-line hover:border-cream/50'
               }`}
             >
               <span className="font-mono text-[10px] font-medium uppercase opacity-70">{dayLabel(day) === 'Tomorrow' ? 'Tmrw' : dayLabel(day)}</span>
               <span className="font-display text-2xl leading-none">{day.getDate()}</span>
+              {prices.minByDate[d] != null && (
+                <span className={`mt-0.5 font-mono text-[9px] ${active ? 'text-ink/70' : prices.cheapestDates.has(d) ? 'text-mint' : 'text-cream/45'}`}>
+                  {CURRENCY}
+                  {prices.minByDate[d]}
+                </span>
+              )}
             </button>
           );
         })}
@@ -221,6 +229,15 @@ const SeatLayout = () => {
               <ClockIcon className="h-4 w-4 opacity-60" />
               {formatTime(item.time)}
               {item.price ? <span className="text-xs opacity-75">{CURRENCY}{item.price}</span> : null}
+              {isSaverSlot(item, slots) && (
+                <span
+                  className={`font-sans text-[10px] font-semibold uppercase tracking-wide ${
+                    selectedTime?.showId === item.showId ? 'text-ink/70' : 'text-mint'
+                  }`}
+                >
+                  Saver
+                </span>
+              )}
               {fillLabel(item.booked, item.capacity) && (
                 <span
                   className={`font-sans text-[10px] font-semibold uppercase tracking-wide ${
