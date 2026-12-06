@@ -61,7 +61,9 @@ export const createBooking = async (req, res) => {
   // Free seats from holds that expired without the background job running
   await releaseStaleHolds({ show: show._id }).catch(() => {});
 
-  const reserved = await reserveSeats(showId, seats);
+  // Chosen up front so the seats can be marked with the booking that holds them
+  const bookingId = new mongoose.Types.ObjectId();
+  const reserved = await reserveSeats(showId, seats, bookingId);
   if (!reserved) {
     return res.status(409).json({
       success: false,
@@ -69,7 +71,6 @@ export const createBooking = async (req, res) => {
     });
   }
 
-  let booking = null;
   try {
     let userEmail;
     try {
@@ -78,7 +79,8 @@ export const createBooking = async (req, res) => {
       console.warn("Could not fetch Clerk user:", e.message);
     }
 
-    booking = await Booking.create({
+    const booking = await Booking.create({
+      _id: bookingId,
       user: userId,
       show: showId,
       amount: (show.showprice || 0) * seats.length,
@@ -127,8 +129,8 @@ export const createBooking = async (req, res) => {
   } catch (error) {
     console.error("createBooking error:", error);
     // Roll back the seat hold so the seats don't stay locked forever
-    await freeSeats(showId, seats).catch(() => {});
-    if (booking) await Booking.deleteOne({ _id: booking._id }).catch(() => {});
+    await freeSeats(showId, seats, bookingId).catch(() => {});
+    await Booking.deleteOne({ _id: bookingId }).catch(() => {});
     return res.status(500).json({ success: false, message: "Could not start payment. Please try again." });
   }
 };

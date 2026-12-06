@@ -36,19 +36,26 @@ export function seatsTakenList(occ) {
 // Atomically reserve seats. Returns the updated show, or null if any seat was already taken.
 // (The old code read the show, checked the seats, then saved — two people could
 // book the same seat at the same moment.)
-export function reserveSeats(showId, seats) {
+// Each seat stores the id of the booking that holds it.
+export function reserveSeats(showId, seats, bookingId) {
   const free = Object.fromEntries(seats.map((s) => [seatPath(s), { $in: [null, false] }]));
-  const take = Object.fromEntries(seats.map((s) => [seatPath(s), true]));
+  const take = Object.fromEntries(seats.map((s) => [seatPath(s), String(bookingId)]));
   return Show.findOneAndUpdate({ _id: showId, ...free }, { $set: take }, { new: true });
 }
 
-export function freeSeats(showId, seats) {
+// Free seats only if this booking still holds them, so a late cleanup can never
+// free a seat that now belongs to someone else.
+// (`true` is how seats were stored before they carried a booking id.)
+export function freeSeats(showId, seats, bookingId) {
   if (!seats?.length) return Promise.resolve();
+  const mine = Object.fromEntries(seats.map((s) => [seatPath(s), { $in: [String(bookingId), true] }]));
   const unset = Object.fromEntries(seats.map((s) => [seatPath(s), ""]));
-  return Show.updateOne({ _id: showId }, { $unset: unset });
+  return Show.updateOne({ _id: showId, ...mine }, { $unset: unset });
 }
 
 // Release an unpaid booking. Safe to call more than once and from several places.
+// Throws if Stripe can't confirm the payment page is closed: the seats stay held
+// and the caller retries, because the user might still pay (or have just paid).
 export async function releaseUnpaidBooking(bookingId, { expireSession = true } = {}) {
   const booking = await Booking.findById(bookingId).lean();
   if (!booking || booking.isPaid) return false;
@@ -59,16 +66,18 @@ export async function releaseUnpaidBooking(bookingId, { expireSession = true } =
       const session = await stripe.checkout.sessions.retrieve(booking.stripeSessionId);
       // Paid at the last second: leave it to the webhook to mark it paid
       if (session.status === "complete" || session.payment_status === "paid") return false;
+      // Fails if the user paid between these two calls
       if (session.status === "open") await stripe.checkout.sessions.expire(booking.stripeSessionId);
     } catch (err) {
-      console.warn("releaseUnpaidBooking: could not expire Stripe session:", err.message);
+      // A session Stripe doesn't know about can't be paid
+      if (err?.code !== "resource_missing") throw err;
     }
   }
 
   // Only delete if it is STILL unpaid (the webhook may have raced us)
   const deleted = await Booking.findOneAndDelete({ _id: bookingId, isPaid: false }).lean();
   if (!deleted) return false;
-  await freeSeats(deleted.show, deleted.bookedseats);
+  await freeSeats(deleted.show, deleted.bookedseats, deleted._id);
   return true;
 }
 
@@ -81,7 +90,12 @@ export async function releaseStaleHolds(filter = {}) {
     .lean();
   let released = 0;
   for (const b of stale) {
-    if (await releaseUnpaidBooking(b._id)) released++;
+    try {
+      if (await releaseUnpaidBooking(b._id)) released++;
+    } catch (err) {
+      // Keep this hold for now and carry on with the others
+      console.warn(`releaseStaleHolds: kept booking ${b._id}:`, err.message);
+    }
   }
   return released;
 }

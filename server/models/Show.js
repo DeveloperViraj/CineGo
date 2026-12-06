@@ -21,7 +21,7 @@ const showSchema = new Schema(
     showprice: { type: Number, required: true },
 
     // Tracks seat occupancy for this show
-    // Keys are seat labels (e.g., A1, B2), values are booleans
+    // Keys are seat labels (e.g., A1, B2), values are the id of the booking holding the seat
     // Stored as an object for fast read/write during seat selection
     occupiedSeats: { type: Object, default: {} },
 
