@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArmchairIcon, ArrowLeft, ArrowRight, ClockIcon, Loader2Icon, MinusIcon, PlusIcon } from 'lucide-react';
 import { useClerk } from '@clerk/clerk-react';
@@ -9,6 +9,8 @@ import { useAppContext } from '../context/Appcontext';
 import { CURRENCY, dayLabel, formatTime, parseDay } from '../lib/format';
 import { ROWS, SEATS_PER_ROW, MAX_SEATS, bestSeats, fillLabel, parseSeat } from '../lib/seats';
 import SeatView from '../components/SeatView';
+import SquadSplit from '../components/SquadSplit';
+import { seatLink } from '../lib/squad';
 import { priceCalendar, isSaverSlot } from '../lib/prices';
 
 const SeatLayout = () => {
@@ -24,6 +26,14 @@ const SeatLayout = () => {
   const [occupiedSeats, setOccupiedSeats] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [party, setParty] = useState(2);
+  // Seats shared by a friend via an invite link (?seats=H5,H6), applied once seats load
+  const squadSeats = useRef(
+    (params.get('seats') || '')
+      .split(',')
+      .map((x) => x.trim().toUpperCase())
+      .filter((x) => /^[A-L][1-9]$/.test(x))
+      .slice(0, MAX_SEATS)
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -57,9 +67,19 @@ const SeatLayout = () => {
     try {
       const { data } = await axios.get(`/api/booking/seats/${showId}`);
       if (data.success) {
-        setOccupiedSeats(data.occupiedSeats || []);
+        const taken = data.occupiedSeats || [];
+        setOccupiedSeats(taken);
+        if (squadSeats.current.length) {
+          const free = squadSeats.current.filter((s) => !taken.includes(s));
+          squadSeats.current = [];
+          if (free.length) {
+            setSelectedSeats(free);
+            toast.success(`Your friend picked ${free.join(', ')}`, { id: 'squad' });
+            return;
+          }
+        }
         // Drop anything someone else just booked
-        setSelectedSeats((prev) => prev.filter((s) => !(data.occupiedSeats || []).includes(s)));
+        setSelectedSeats((prev) => prev.filter((s) => !taken.includes(s)));
       }
     } catch {
       /* keep the last known state */
@@ -313,6 +333,18 @@ const SeatLayout = () => {
                 </button>
               </div>
             </div>
+
+            {/* Split the bill */}
+            {selectedSeats.length >= 2 && (
+              <SquadSplit
+                key={selectedSeats.length}
+                title={show.movie.originalTitle}
+                time={selectedTime.time}
+                seats={selectedSeats}
+                price={selectedTime.price || 0}
+                link={seatLink({ movieId: id, date, showId: selectedTime.showId, seats: selectedSeats })}
+              />
+            )}
 
             {/* View from your seat */}
             {selectedSeats.length > 0 ? (

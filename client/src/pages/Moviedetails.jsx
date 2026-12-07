@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, CalendarIcon, ClockIcon, Heart, PlayCircleIcon, Star, TicketIcon } from 'lucide-react';
+import { ArrowRight, CalendarIcon, ClockIcon, Heart, PlayCircleIcon, Star, TicketIcon, UsersIcon } from 'lucide-react';
 import DateSelect from '../components/DateSelect';
 import MovieCard, { movieGridClass } from '../components/MovieCard';
 import TrailerModal from '../components/TrailerModal';
 import { useAppContext } from '../context/Appcontext';
 import { axios, tmdbImage } from '../lib/api';
-import { compactNumber, formatRuntime, languageLabel, releaseYear } from '../lib/format';
+import { CURRENCY, compactNumber, formatRuntime, languageLabel, releaseYear } from '../lib/format';
+import { whatsappUrl } from '../lib/squad';
 
 const Moviedetails = () => {
   const { shows, favorites, toggleFavorite } = useAppContext();
@@ -175,6 +176,20 @@ const Moviedetails = () => {
               >
                 <Heart className={`h-5 w-5 ${isFaved ? 'fill-ink' : ''}`} />
               </button>
+              <a
+                href={whatsappUrl(
+                  [
+                    `Who's in for *${movie.originalTitle}*?`,
+                    movie.minPrice ? `Tickets from ${CURRENCY}${movie.minPrice} on CineGo, no booking fee.` : 'On CineGo, no booking fee.',
+                    `${window.location.origin}/movies/${movie._id}`,
+                  ].join('\n')
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost flex items-center gap-2 rounded-md px-5 py-3.5"
+              >
+                <UsersIcon className="h-4 w-4" /> Plan with friends
+              </a>
             </div>
           </div>
         </div>
