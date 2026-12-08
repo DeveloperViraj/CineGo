@@ -14,6 +14,7 @@ const Moviedetails = lazy(() => import('./pages/Moviedetails'));
 const SeatLayout = lazy(() => import('./pages/SeatLayout'));
 const MyBooking = lazy(() => import('./pages/MyBooking'));
 const Favourite = lazy(() => import('./pages/Favourite'));
+const Passport = lazy(() => import('./pages/Passport'));
 const Demo = lazy(() => import('./pages/demo'));
 const Layout = lazy(() => import('./pages/admin/Layout'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
@@ -55,6 +56,7 @@ const App = () => {
             <Route path="/movies/:id/:date" element={<SeatLayout />} />
             <Route path="/my-bookings" element={<MyBooking />} />
             <Route path="/favourites" element={<Favourite />} />
+            <Route path="/passport" element={<Passport />} />
             <Route path="/loading/:nextUrl" element={<Loading />} />
             <Route path="/demo" element={<Demo />} />
 

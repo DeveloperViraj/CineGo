@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { MenuIcon, SearchIcon, TicketPlus, XIcon, ShieldCheck, FlaskConical, HeartIcon } from 'lucide-react';
+import { MenuIcon, SearchIcon, TicketPlus, XIcon, ShieldCheck, FlaskConical, HeartIcon, StampIcon } from 'lucide-react';
 import { useClerk, UserButton, useUser } from '@clerk/clerk-react';
 import { useAppContext } from '../context/Appcontext';
 
@@ -64,7 +64,13 @@ const Navbar = () => {
   const links = [
     { to: '/', label: 'Home', end: true },
     { to: '/movies', label: 'Movies' },
-    ...(user ? [{ to: '/favourites', label: 'Favourites' }, { to: '/my-bookings', label: 'Bookings' }] : []),
+    ...(user
+      ? [
+          { to: '/my-bookings', label: 'Tickets' },
+          { to: '/passport', label: 'Passport' },
+          { to: '/favourites', label: 'Favourites' },
+        ]
+      : []),
     ...(isAdmin ? [{ to: '/admin', label: 'Dashboard' }] : []),
   ];
 
@@ -131,6 +137,11 @@ const Navbar = () => {
                 label="My Bookings"
                 labelIcon={<TicketPlus width={15} />}
                 onClick={() => navigate('/my-bookings')}
+              />
+              <UserButton.Action
+                label="Film passport"
+                labelIcon={<StampIcon width={15} />}
+                onClick={() => navigate('/passport')}
               />
               <UserButton.Action
                 label="Favourites"

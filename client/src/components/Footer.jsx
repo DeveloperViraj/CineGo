@@ -21,7 +21,8 @@ const Footer = () => {
           <p className="kicker mb-1">Explore</p>
           <Link to="/" className="w-fit transition hover:text-cream">Home</Link>
           <Link to="/movies" className="w-fit transition hover:text-cream">Movies</Link>
-          <Link to="/my-bookings" className="w-fit transition hover:text-cream">My bookings</Link>
+          <Link to="/my-bookings" className="w-fit transition hover:text-cream">My tickets</Link>
+          <Link to="/passport" className="w-fit transition hover:text-cream">Film passport</Link>
           <Link to="/favourites" className="w-fit transition hover:text-cream">Favourites</Link>
         </div>
 
